@@ -193,6 +193,7 @@
 #'   \item \code{LRDOR}: Test-specific positive and negative likelihood
 #'   ratios and diagnostic odds ratios with confidence intervals.
 #'   \item \code{RutterGatsonis_recovered}: Recovered study-level parameters in the Rutter-Gatsonis (HSROC) parameterization.
+#'   \item \code{RutterGatsonis_compatiblity}: Level-specific diagonalizing shapes.
 #'   \item \code{tests}: Diagnostic test levels used in the fitted model,
 #'   in model-matrix order. The first level is the reference test.
 #'   \item \code{constrain}: Study-level random-effects parameters fixed
@@ -560,8 +561,18 @@ fitNyaga <- function(data,
     ruga2 <- rbind(ruga2,ruga)
   }
   rownames(ruga2) <- ltest
-  
-  ##
+  ruga2$convention = "study-level"
+  colnames(ruga2)[3] <- "beta_used"
+  ###
+  beta_study <- ruga2$beta_used[1]
+  beta_arm   <- log(sqrt(rep2["tau2_B","Estimate"])/sqrt(rep2["tau2_A","Estimate"]))
+  beta_difference <- beta_study - beta_arm
+  gamma      <- beta_difference/2
+  comp <- c(beta_study=beta_study,
+            beta_arm=beta_arm,
+            beta_difference=beta_difference,
+            gamma=gamma)
+  ###
   ret <- list(data         = XP,
               fit          = fit,
               sdreport     = rep,
@@ -570,6 +581,7 @@ fitNyaga <- function(data,
               sensspec     = sesp,
               LRDOR        = lrdor2,
               RutterGatsonis_recovered = ruga2,
+              RutterGatsonis_shapes = comp,
               tests        = ltest,
               constrain    = constrain,
               tau_constrain=tau_constrain,
@@ -677,6 +689,8 @@ print.Nyaga <- function(x, ...) {
 #'   \item \code{estimates}: Parameter estimates with standard errors.
 #'   \item \code{sensspec}: Estimated sensitivity and specificity with confidence intervals.
 #'   \item \code{LRDOR}: Estimated diagnostic odds ratio and likelihood ratios with confidence intervals.
+#'   \item \code{RutterGatsonis_recovered}: Derived HSROC quantities under the study-level convention.
+#'   \item \code{RutterGatsonis_shapes}: Derived shapes according to study-level or arm-level diagonalizing convention.
 #'   \item \code{tests}: Test names.
 #' }
 #'
@@ -688,6 +702,7 @@ summary.Nyaga <- function(object, ...) {
               sensspec = object$sensspec,
               LRDOR = object$LRDOR,
               RutterGatsonis_recovered=object$RutterGatsonis_recovered,
+              RutterGatsonis_shapes=object$RutterGatsonis_shapes,
               tests = object$tests)
   class(ret) <- c("summary.Nyaga","summary.DTAmodel")
   return(ret)
@@ -863,7 +878,7 @@ plot.Nyaga <- function(x,
   if(isTRUE(HSROC)){
     for(i in seq_along(test)){
       roc_points2 <- getROCpoints(Lambda=x$RutterGatsonis_recovered[test[i],"Lambda"],
-                                  beta=x$RutterGatsonis_recovered[test[i],"beta"],
+                                  beta=x$RutterGatsonis_recovered[test[i],"beta_used"],
                                   specrange)
       points(roc_points2, type="l", lwd=2,ann=FALSE,col=col[i])
     }

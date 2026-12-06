@@ -88,8 +88,7 @@ test_that("common generic methods work across inheritance hierarchy", {
     FP    = FP,
     FN    = FN,
     TN    = TN,
-    study = study,
-    spec  = c(0.6,0.7,1)
+    study = study
   )
   
   ## Rutter-Gatsonis subgroup ----------------------------------
@@ -101,7 +100,6 @@ test_that("common generic methods work across inheritance hierarchy", {
     FN        = FN,
     TN        = TN,
     study     = study,
-    spec      = c(0.6,0.7),
     subgroup  = method,
     constrain = "shape"
   )
@@ -131,7 +129,6 @@ test_that("common generic methods work across inheritance hierarchy", {
     y10   = y10,
     y01   = y01,
     y00   = y00,
-    spec  = c(0.6,0.7),
     study = id
   )
   
@@ -144,7 +141,6 @@ test_that("common generic methods work across inheritance hierarchy", {
     y01      = y01,
     y00      = y00,
     study    = id,
-    spec     = c(0.6,0.7),
     subgroup = type
   )
   
@@ -178,6 +174,16 @@ test_that("common generic methods work across inheritance hierarchy", {
                     TN=TN,
                     study=StudyID,
                     test=Test)
+  
+  ## HSROCnet ----------------------------------------------------
+  
+  hsrocnet <- fitHSROCnet(data=HPV,
+                          TP=TP,
+                          FP=FP,
+                          FN=FN,
+                          TN=TN,
+                          study=StudyID,
+                          test=Test)
   
   models <- list(
     reitsma,
@@ -238,5 +244,6 @@ test_that("common generic methods work across inheritance hierarchy", {
   expect_no_error(plot(hoyer,studyCI=TRUE,studylabels=TRUE))
   expect_no_error(plot(hoyer,legend=FALSE))
   expect_no_error(plot(nyaga,legend=FALSE))
+  expect_no_error(plot(hsrocnet,legend=FALSE))
   
 })

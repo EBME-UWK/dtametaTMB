@@ -1,6 +1,6 @@
 ---
 title: "Network Meta-Analysis"
-subtitle: "The Nyaga Arm-Based Model"
+subtitle: "The Nyaga and HSROC Arm-Based Models"
 format:
  html:
   toc: true
@@ -21,13 +21,14 @@ library(dtametaTMB)
 
 ## What is diagnostic test accuracy network meta-analysis?
 
-Diagnostic test accuracy network meta-analysis combines evidence on multiple diagnostic tests within a single statistical model. The evidence network may contain studies evaluating one test and comparative studies evaluating two or more tests.
+Diagnostic test accuracy network meta-analysis combines evidence on multiple diagnostic tests within one statistical model. The evidence network may contain single-test studies and comparative studies evaluating two or more tests.
 
-Studies evaluating several tests provide information about differences between tests under a shared study context. Because results from different tests evaluated in the same study may be statistically dependent, the arm-based model proposed by Nyaga et al. links these test arms through shared study-level random effects and includes:
+`dtametaTMB` implements two frequentist arm-based network models:
 
-- test-specific mean logit sensitivities and specificities;
-- correlated study-level random effects shared by all tests evaluated in the same study; and
-- additional arm-level random effects for individual study-test combinations.
+- `fitNyaga()`, formulated in logit-sensitivity and logit-specificity coordinates; and
+- `fitHSROCnet()`, formulated in HSROC accuracy, threshold, and shape coordinates.
+
+Both models link test arms from the same study through shared study-level random effects and include residual variation for individual study--test combinations. They differ in the coordinate system in which the random-effect covariance restrictions are imposed.
 
 > Nyaga, V. N., Aerts, M., & Arbyn, M. (2018). ANOVA model for network meta-analysis of diagnostic test accuracy data. *Statistical Methods in Medical Research*, 27(6), 1766--1784.
 
@@ -51,6 +52,21 @@ Consider a study evaluating tests $A$, $B$, and $C$. The study contributes three
 | Study 1 | C | ... | ... | ... | ... |
 
 Each study-test combination must occur only once. Duplicate rows should be aggregated to one $2 \times 2$ table before fitting the model.
+
+## Which arm-based model should I use?
+
+`dtametaTMB` provides two arm-based network models. Both use marginal $2 \times 2$ tables and share random effects across test arms belonging to the same study, but they impose independence in different coordinate systems.
+
+| Feature | `fitNyaga()` | `fitHSROCnet()` |
+|:--|:--|:--|
+| Fixed effects | Mean logit sensitivity and specificity | Accuracy, threshold, and shape |
+| Shared study effects | Unstructured bivariate covariance on logit scale | Independent accuracy and threshold |
+| Arm-level effects | Independent logit sensitivity and specificity | Independent accuracy and threshold |
+| Shape parameter | Recovered by transformation | Estimated directly |
+| Main interpretation | Summary operating points in bivariate coordinates | Test-specific HSROC curves and latent accuracy/threshold |
+
+The two models often produce similar conditional summary sensitivity and specificity. Their estimates of shape, threshold, and heterogeneity can differ because independence is imposed in different coordinate systems. 
+<!-- When neither assumption has a clear substantive justification, fitting both models provides a useful sensitivity analysis. -->
 
 ## Which model does `fitNyaga()` fit?
 
@@ -471,6 +487,40 @@ nyaga
 summary(nyaga)
 ```
 
+## How do I interpret the recovered HSROC quantities?
+
+A Nyaga fit does not determine a unique HSROC shape across
+the study-level and arm-level heterogeneity components. The
+`RutterGatsonis_recovered` table therefore uses an explicit convention:
+the fixed bivariate means are transformed using the study-level
+diagonalizing shape
+
+$$
+\widehat\beta_\sigma
+=
+\frac12
+\log\left(
+\frac{\widehat\sigma_B^2}
+     {\widehat\sigma_A^2}
+\right).
+$$
+
+Therefore, reported `Lambda`, `Theta`, and `beta_used` values should
+be interpreted as derived from the
+`study_level` convention. The arm-level diagonalizing shape
+
+$$
+\widehat\beta_\tau
+=
+\frac12
+\log\left(
+\frac{\widehat\tau_B^2}
+     {\widehat\tau_A^2}
+\right)
+$$
+
+is reported separately. Note that `fitNyaga()` does not impose equality of shapes.
+
 ## How do I interpret the heterogeneity parameters?
 
 The model separates heterogeneity into two components.
@@ -636,42 +686,196 @@ The Nyaga model is therefore particularly relevant when the evidence contains a 
 
 A Reitsma subgroup or meta-regression analysis remains useful as a conventional analysis of test differences, especially when each study contributes one primary test result. The models answer related but not identical questions.
 
+## Which model does `fitHSROCnet()` fit?
+
+Unlike `fitNyaga()`, the model implemented in `fitHSROCnet()` is based on the HSROC parameterization. For study $i$ and test $k$, define the latent accuracy and
+threshold parameters as
+
+$$
+\Lambda_{ik}
+=
+\Lambda_k+\alpha_i+\delta_{\alpha,ik}
+$$
+ and
+$$
+\Theta_{ik}
+=
+\Theta_k+\theta_i+\delta_{\theta,ik}.
+$$
+The corresponding logit-sensitivity and logit-specificity are
+$$
+\mathrm{logit}(Se_{ik})
+ =
+\left( \Theta_{ik}+\frac{\Lambda_{ik}}{2}
+\right)
+\exp\left(-\frac{\beta_k}{2}\right)
+$$
+and
+
+$$
+\mathrm{logit}(Sp_{ik}) =
+-\left(
+ \Theta_{ik}-\frac{\Lambda_{ik}}{2}
+ \right)
+ \exp\left(\frac{\beta_k}{2}\right).
+$$
+By default `fitHSROCnet()` assumes a common shape, i.e., $\beta_k=\beta$.
+
+The study-level random effects are assumed independent:
+
+$$
+ \alpha_i\sim N(0,\sigma_\alpha^2) 
+ \quad \text{ and } \quad 
+ \theta_i\sim N(0,\sigma_\theta^2).
+$$
+
+The arm-level residual effects are also assumed independent:
+
+$$
+\delta_{\alpha,ik}\sim N(0,\tau_\alpha^2)
+\quad \text{ and } \quad
+\delta_{\theta,ik}\sim N(0,\tau_\theta^2).
+$$
+
+
+Conditional on the random effects, true-positive and true-negative counts follow the same binomial sampling model as in `fitNyaga()`.
+
+## How is the total heterogeneity defined?
+
+For a future study-test arm, the total latent accuracy variance is
+
+$$
+\sigma_\alpha^2+\tau_\alpha^2
+$$
+and the total latent threshold variance is
+
+$$
+\sigma_\theta^2+\tau_\theta^2.
+$$
+
+
+## What are the intraclass correlations?
+
+Two accuracy estimates from different test arms in the same study share the study-level accuracy effect $\alpha_i$. Their latent intra-study correlation is
+
+$$
+ICC_\alpha = \frac{\sigma^2_\alpha}{\sigma^2_\alpha+\tau^2_\alpha}.
+$$
+Similarly, the latent intra-study correlation between threshold estimates is
+
+$$
+ICC_\theta = \frac{\sigma^2_\theta}{\sigma^2_\theta+\tau^2_\theta}.
+$$
+Values close to one indicate that most heterogeneity is attributable to the shared study context. Values close to zero indicate that most heterogeneity occurs at the individual study-test-arm level.
+
+## How are starting values obtained?
+`fitHSROCnet()` obtains initial values from `fitRutterGatsonisSubgroup()` using the diagnostic test as a categorical subgroup variable.
+
+For initialization only, the subgroup heterogeneity variances are divided between the study-level and arm-level components.
+
+## How do I fit the `HSROCnet` model?
+
+```{r}
+#| echo: TRUE
+hsrocnet <- fitHSROCnet(data = HPV,
+                        TP = TP,
+                        FP = FP,
+                        FN = FN,
+                        TN = TN,
+                        study = StudyID,
+                        constrain = "shape",
+                        test = Test)
+hsrocnet
+summary(hsrocnet)
+```
+
+
+## How do I obtain a summary ROC plot?
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 10
+
+plot(hsrocnet,size="se_revman",nudge_legend=-0.2,specrange=c(0.75,0.98))
+```
+
+## How do I obtain a coupled forest plot?
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+#| fig.height: 11
+#| fig.width: 13
+
+forest(hsrocnet,order = "test")
+```
+## How does `fitHSROCnet()` differ from `fitRutterGatsonisSubgroup()`?
+
+`fitRutterGatsonisSubgroup()` can use diagnostic test as a categorical subgroup variable and estimate different mean accuracy and threshold effects across tests.
+
+However, a conventional subgroup model does not explicitly represent the dependence created when multiple tests are evaluated within the same study.
+
+`fitHSROCnet()` introduces a shared study-level random effect:
+
+$$
+\begin{pmatrix} \alpha_i \\ \theta_i \end{pmatrix},
+$$
+which is common to all tests evaluated in study $i$. It also includes residual study-test-arm effects:
+
+
+$$
+\delta_{\alpha,ik} \quad \text{ and } \quad \delta_{\theta,ik}.
+$$
+
 ## What are the current model limitations?
 
-The `fitNyaga()` implementation assumes:
+Both `fitNyaga()` and `fitHSROCnet()` currently assume:
 
-- one common unstructured study-level covariance matrix across tests;
-- separate but test-common arm-level sensitivity and specificity variances;
-- independent sensitivity and specificity arm-level deviations;
-- one $2 \times 2$ table per study-test combination; and
-- exchangeability of the study-level effects
+- one complete $2 \times 2$ table per observed study--test combination;
+- common heterogeneity parameters across diagnostic tests;
+- exchangeable study-level random effects;
+- no additional categorical or continuous covariates;
+- no network inconsistency parameters; and
+- a reference standard that classifies disease status without error.
 
-The current implementation does not estimate:
+The models differ in the coordinate system in which their covariance restrictions are imposed.
 
-- test-specific study-level covariance matrices;
+`fitNyaga()` estimates:
+
+- a shared, unstructured study-level covariance matrix for logit sensitivity and logit specificity;
+- test-common arm-level logit-sensitivity and logit-specificity variances; and
+- zero arm-level covariance between logit sensitivity and logit specificity.
+
+`fitHSROCnet()` estimates:
+
+- independent shared study-level accuracy and threshold effects;
+- independent arm-level accuracy and threshold effects; and
+- common study-level and arm-level accuracy and threshold variances across tests.
+
+Independence is not preserved under the transformation between the two coordinate systems. Consequently, the two models are not generally equivalent, even when `fitHSROCnet()` uses a common shape parameter.
+
+Neither implementation currently estimates:
+
+- test-specific study-level variance-covariance matrices;
 - test-specific arm-level variances;
-- correlation between sensitivity and specificity arm-level effects;
-- additional categorical or continuous covariates;
+- unrestricted correlation between the two arm-level effects;
+- covariate effects;
 - network inconsistency parameters; or
 - latent-class extensions for an imperfect reference standard.
 
-The model is based on aggregate $2\times2$ tables and does not distinguish between paired multi-test designs and studies in which separate participant groups receive different index tests. Shared study-level random effects represent dependence arising from a common study context, but the conditional binomial likelihood does not model within-person association between paired test results. A full paired-data likelihood would require joint cross-classifications of the index tests within disease strata, which cannot generally be reconstructed from their marginal $2\times2$ tables.
-
-## How was the implementation validated?
-
-The TMB implementation was compared with the original Bayesian Stan implementation using the Nyaga demonstration data from <https://github.com/VNyaga/NMADAS/tree/master/data>. The test-specific logit means and study-level covariance estimates were closely comparable. Differences were concentrated in arm-level variance components, particularly where the maximum-likelihood estimate occurred near the boundary and the Bayesian prior retained a positive posterior distribution.
-
-The HPV data were also fitted using the arm-based network model in
-Stata `metadta`. The test-specific logit sensitivity and specificity
-estimates and their standard errors were closely comparable with
-`fitNyaga()`. However, the Stata fit estimated the
-study-level correlation at the boundary of -1, and Stata reported that the 
-required curvature condition for the maximized log likelihood was not satisfied.
+The models use marginal $2 \times 2$ tables and do not distinguish between paired multi-test studies and studies in which different participant groups receive different index tests. Shared study-level effects represent dependence arising from a common study context, but the conditional binomial likelihood does not model within-participant association between paired test results. A paired-data likelihood would require joint cross-classifications of the index tests separately among diseased and non-diseased participants.
 
 ## References
+
+Harbord, R. M., Deeks, J. J., Egger, M., Whiting, P., & Sterne, J. A. C. (2007). A unification of models for meta-analysis of diagnostic accuracy studies. *Biostatistics*, 8(2), 239--251.
+
+Kristensen, K., Nielsen, A., Berg, C. W., Skaug, H., & Bell, B. M. (2016). TMB: Automatic differentiation and Laplace approximation. *Journal of Statistical Software*, 70(5), 1--21.
 
 Nyaga, V. N., Aerts, M., & Arbyn, M. (2018). ANOVA model for network meta-analysis of diagnostic test accuracy data. *Statistical Methods in Medical Research*, 27(6), 1766-1784.
 
 Nyaga, V. N., & Arbyn, M. (2023). Comparison and validation of *metadta* for meta-analysis of diagnostic test accuracy studies. *Research Synthesis Methods*, 14(3), 544-562. 
 
 Reitsma, J. B., Glas, A. S., Rutjes, A. W. S., Scholten, R. J. P. M., Bossuyt, P. M., & Zwinderman, A. H. (2005). Bivariate analysis of sensitivity and specificity produces informative summary measures in diagnostic reviews. *Journal of Clinical Epidemiology*, 58(10), 982-990.
+
+Rutter, C. M., & Gatsonis, C. A. (2001). A hierarchical regression approach to meta-analysis of diagnostic test accuracy evaluations. *Statistics in Medicine*, 20(19), 2865--2884.

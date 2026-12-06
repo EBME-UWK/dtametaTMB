@@ -148,6 +148,7 @@ specificity estimates with confidence intervals.
 \item \code{LRDOR}: Test-specific positive and negative likelihood
 ratios and diagnostic odds ratios with confidence intervals.
 \item \code{RutterGatsonis_recovered}: Recovered study-level parameters in the Rutter-Gatsonis (HSROC) parameterization.
+\item \code{RutterGatsonis_compatiblity}: Level-specific diagonalizing shapes.
 \item \code{tests}: Diagnostic test levels used in the fitted model,
 in model-matrix order. The first level is the reference test.
 \item \code{constrain}: Study-level random-effects parameters fixed

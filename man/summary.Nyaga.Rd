@@ -18,6 +18,8 @@ A list of class \code{"summary.Nyaga"} with the following components:
 \item \code{estimates}: Parameter estimates with standard errors.
 \item \code{sensspec}: Estimated sensitivity and specificity with confidence intervals.
 \item \code{LRDOR}: Estimated diagnostic odds ratio and likelihood ratios with confidence intervals.
+\item \code{RutterGatsonis_recovered}: Derived HSROC quantities under the study-level convention.
+\item \code{RutterGatsonis_shapes}: Derived shapes according to study-level or arm-level diagonalizing convention.
 \item \code{tests}: Test names.
 }
 }

@@ -128,7 +128,7 @@ test_that("common generic methods work with edge case data set", {
     y01      = y01,
     y00      = y00,
     study    = study,
-    subgroup = subgroup
+    subgroup = subgroup  
   )
   
   ## Hoyer ------------------------------------------------------

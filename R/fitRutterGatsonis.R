@@ -188,7 +188,7 @@ fitRutterGatsonis <- function(data,
   ## spec
   if (is.null(spec)) {
     sm <- stats::median(XP$spec, na.rm = TRUE)
-    spec <- if (is.finite(sm)) sm else 0.8 }
+    spec <- if (is.finite(sm) & sm > 0 & sm < 1 ) sm else 0.8 }
 
   dat2 <- list(
     y = Y$y,

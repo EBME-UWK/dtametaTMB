@@ -29,7 +29,8 @@ print.summary.DTAmodel <- function(x,
     summary.RutterGatsonisLCA = "Summary: Rutter & Gatsonis LCA Model",
     summary.RutterGatsonisSubgroup = "Summary: Rutter & Gatsonis Subgroup Model",
     summary.RutterGatsonisSubgroupLCA = "Summary: Rutter & Gatsonis Subgroup LCA Model",
-    summary.Nyaga = "Summary: Nyaga NMA Model"
+    summary.Nyaga = "Summary: Nyaga NMA Model",
+    summary.HSROCnet = "Summary: HSROC NMA Model"
   )
   
   titles <- c(
@@ -37,6 +38,7 @@ print.summary.DTAmodel <- function(x,
     sdreport2                 = "Parameter estimates",
     sensspec                  = "Sensitivity / specificity",
     RutterGatsonis_recovered  = "Recovered HSROC parameters (Rutter-Gatsonis)",
+    RutterGatsonis_shapes     = "Level-specific diagonalizing shapes (beta)",
     Reitsma_recovered         = "Recovered bivariate parameters (Reitsma)",
     prevref                   = "Prevalence and reference standard",
     subgroups                 = "Subgroups",

@@ -347,7 +347,7 @@ test_that("Nyaga coefficients, covariance matrix and likelihood methods are cons
   expect_true(is.finite(stats::BIC(fit)))
 
   expect_true(all(c("summary.Nyaga", "summary.DTAmodel") %in% class(sm)))
-  expect_named(sm, c("estimates", "sensspec", "LRDOR","RutterGatsonis_recovered", "tests"))
+  expect_named(sm, c("estimates", "sensspec", "LRDOR","RutterGatsonis_recovered","RutterGatsonis_shapes", "tests"))
   expect_equal(sm$tests, fit$tests)
   expect_equal(sm$sensspec, fit$sensspec)
   expect_equal(sm$LRDOR, fit$LRDOR)

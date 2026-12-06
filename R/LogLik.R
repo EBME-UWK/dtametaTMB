@@ -207,3 +207,9 @@ anova.RutterGatsonis <- function(object, ..., test = "Chisq") {
 anova.Nyaga <- function(object, ..., test = "Chisq") {
   anova_lrt(object, ..., test = test)
 }
+
+#' @rdname anova.dtametaTMB
+#' @export
+anova.HSROCnet <- function(object, ..., test = "Chisq") {
+  anova_lrt(object, ..., test = test)
+}

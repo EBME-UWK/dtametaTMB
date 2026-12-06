@@ -81,7 +81,7 @@
 #' }
 #'
 #' @importFrom TMB MakeADFun sdreport
-#' @importFrom stats complete.cases median nlminb qnorm plogis
+#' @importFrom stats complete.cases median nlminb qnorm plogis model.matrix
 #'
 #' @references
 #' Reitsma, J. B., et al. (2005).
@@ -214,15 +214,15 @@ fitRutterGatsonisSubgroup <- function(data,
     Z <- matrix(1, nrow = nrow(Y), ncol = 1)
     Z_pred <- matrix(1, nrow = 1, ncol = 1)
   } else {
-    Z   <- model.matrix(~ subgroup, data = Y)
+    Z   <- stats::model.matrix(~ subgroup, data = Y)
     sub <- data.frame(subgroup = factor(lsub, levels = lsub))
-    Z_pred <- model.matrix(~ subgroup, data = sub)
+    Z_pred <- stats::model.matrix(~ subgroup, data = sub)
   }
   ngroup <- ncol(Z)
   # spec
   if (is.null(spec)) {
     sm <- stats::median(XP$spec, na.rm = TRUE)
-    spec <- if (is.finite(sm)) sm else 0.8 }
+    spec <- if (is.finite(sm) & sm > 0 & sm < 1 ) sm else 0.8 }
   
   dat2 <- list(
     y      = Y$y,
