@@ -30,7 +30,9 @@ print.summary.DTAmodel <- function(x,
     summary.RutterGatsonisSubgroup = "Summary: Rutter & Gatsonis Subgroup Model",
     summary.RutterGatsonisSubgroupLCA = "Summary: Rutter & Gatsonis Subgroup LCA Model",
     summary.Nyaga = "Summary: Nyaga NMA Model",
-    summary.HSROCnet = "Summary: HSROC NMA Model"
+    summary.HSROCnet = "Summary: HSROC NMA Model",
+    summary.HoyerSubgroupAFT = "Summary: Hoyer Subgroup Model",
+    summary.HoyerNMAAFT = "Summary: Hoyer NMA Model"
   )
   
   titles <- c(

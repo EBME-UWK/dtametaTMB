@@ -1,0 +1,88 @@
+#ifndef HOYER_UTILS_HPP
+#define HOYER_UTILS_HPP
+
+/* ===== Log survival function ===== */
+
+template<class Type>
+Type safe_logspace_sub(Type a, 
+                       Type b) {
+    Type eps = Type(1e-12);
+    return CppAD::CondExpLt(a - b, eps, a + log(eps), logspace_sub(a, b));
+}
+
+template<class Type>
+Type safe_time(Type t) {
+    // Prevent log(0) or log(negative)
+    return CppAD::CondExpGt(t, Type(1e-12), t, Type(1e-12));
+}
+
+template<class Type>
+Type log_survival(Type t,
+                  Type eta,
+                  Type lambda,
+                  int dist){
+
+    t = safe_time(t);
+
+    if(dist == 1) {            // Weibull
+        Type log_a = (log(t) - eta) / lambda;
+        Type log_a_clamped = CppAD::CondExpGt(log_a, Type(50), Type(50), log_a);
+        Type a = exp(log_a_clamped);
+        return -a;
+
+    } else if(dist == 2) {     // Log-normal
+        Type z = (log(t) - eta) / lambda;
+        Type Phi = pnorm(z);
+        Type eps = Type(1e-16);
+        Phi = CppAD::CondExpLt(Phi, eps, eps, Phi);
+        Type logPhi = log(Phi);
+        return safe_logspace_sub(Type(0.0), logPhi);
+
+    } else if(dist == 3) {     // Log-logistic
+        Type z = (eta - log(t)) / lambda;
+        return -logspace_add(Type(0.0), -z);
+
+    } else {
+        error("dist must be 1 (=weibull), 2 (=lognormal) or 3 (=loglogistic)");
+        return Type(0);
+    }
+}
+
+/* ===== logit( P(T > t) ) computed in log-space ===== */
+
+template<class Type>
+Type logit_survival(Type t,
+                    Type eta,
+                    Type lambda,
+                    int dist){
+
+    // --- Ensure valid time ---
+    t = safe_time(t);
+
+    if(dist == 1) {            // Weibull
+        Type log_a = (log(t) - eta) / lambda;
+        Type log_a_clamped = CppAD::CondExpGt(log_a, Type(50), Type(50), log_a);
+        Type a = exp(log_a_clamped);
+        Type logS = -a;
+        Type log1mS = safe_logspace_sub(Type(0.0), logS);
+        return logS - log1mS;
+
+    } else if(dist == 2) {     // Log-normal
+        Type z = (log(t) - eta) / lambda;
+        Type Phi = pnorm(z);
+        Type eps = Type(1e-16);
+        Phi = CppAD::CondExpLt(Phi, eps, eps, Phi);
+        Type logPhi = log(Phi);
+        Type logS = safe_logspace_sub(Type(0.0), logPhi);
+        return logS - logPhi;
+
+    } else if(dist == 3) {     // Log-logistic
+        return (eta - log(t)) / lambda;
+
+    } else {
+        error("dist must be 1 (=weibull), 2 (=lognormal) or 3 (=loglogistic)");
+        return Type(0);
+    }
+}
+
+#endif

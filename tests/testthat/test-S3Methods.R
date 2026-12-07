@@ -163,6 +163,27 @@ test_that("common generic methods work across inheritance hierarchy", {
     eval_threshold  = c(5, 6, 7)
   )
   
+  ## Hoyer Subgroup ---------------------------------------------
+  data("prostate")
+  prostate2 <- prostate[prostate$consistent==1,]
+  prostate2$study2 <- paste0(prostate2$study,"_",prostate2$test)
+  hoyersub <- fitHoyerSubgroup(data = prostate2,
+                               TP=TP,FP=FP,FN=FN,TN=TN,
+                               study=study2,
+                               subgroup=test,
+                               threshold=threshold,
+                               smallest = list("4K" = 0.1,"PCA3" = 0.1,"PHI" = 0.1),
+                               largest = list("4K" = 25,"PCA3" = 85,"PHI" = 85))
+
+  ## Hoyer NMA --------------------------------------------------
+  hoyernma <- fitHoyerNMA(data = prostate2,
+                          TP=TP,FP=FP,FN=FN,TN=TN,
+                          study=study,
+                          test=test,
+                          threshold=threshold,
+                          smallest = list("4K" = 0.1,"PCA3" = 0.1,"PHI" = 0.1),
+                          largest = list("4K" = 25,"PCA3" = 85,"PHI" = 85))
+  
   ## Nyaga ------------------------------------------------------
   
   data("HPV", package = "dtametaTMB")
@@ -198,6 +219,8 @@ test_that("common generic methods work across inheritance hierarchy", {
     rugaLCA,
     rugaSubLCA,
     hoyer,
+    hoyersub,
+    hoyernma,
     nyaga
   )
   
@@ -243,6 +266,8 @@ test_that("common generic methods work across inheritance hierarchy", {
   }
   expect_no_error(plot(hoyer,studyCI=TRUE,studylabels=TRUE))
   expect_no_error(plot(hoyer,legend=FALSE))
+  expect_no_error(plot(hoyersub,legend=FALSE))
+  expect_no_error(plot(hoyernma,legend=FALSE))
   expect_no_error(plot(nyaga,legend=FALSE))
   expect_no_error(plot(hsrocnet,legend=FALSE))
   
