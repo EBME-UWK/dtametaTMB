@@ -7,7 +7,7 @@
 #' @format A data frame with 93 rows and 10 variables:
 #' \describe{
 #'   \item{study}{Study identifier}
-#'   \item{test}{Year of the study}
+#'   \item{test}{Test/Biomarker identifier}
 #'   \item{threshold}{Threshold of the biomarker}
 #'   \item{TP}{Number of true positives}
 #'   \item{FP}{Number of false positives}

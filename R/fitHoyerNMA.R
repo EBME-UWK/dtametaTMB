@@ -74,6 +74,27 @@
 #' @param dist Character string specifying the parametric
 #' distribution for the AFT model. One of \code{"weibull"},
 #' \code{"lognormal"}, or \code{"loglogistic"} (default).
+#' 
+#' @param constrain Optional character string specifying
+#' constraints on the test-specific fixed-effect
+#' distributional parameters:
+#' \describe{
+#' \item{\code{NULL}}{
+#' No constraints on the test-specific fixed-effect
+#' parameters. Default.
+#' }
+#' \item{"roc"}{
+#' Constrains the ROC parameters
+#' \eqn{\log(\lambda_{0g}/\lambda_{1g})} and
+#' \eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+#' to be common across tests, resulting in
+#' identical fixed-effect ROC curves.
+#' }
+#' \item{"all"}{
+#' Constrains all test-specific location and
+#' distributional scale parameters to be common.
+#' }
+#' }
 #'
 #' @param verbose Whether TMB optimization output should
 #' be printed. Defaults to \code{FALSE}.
@@ -88,20 +109,20 @@
 #' accounting for dependence between tests evaluated
 #' within the same study.
 #'
-#' For study \eqn{i} and diagnostic test \eqn{t},
+#' For study \eqn{i} and diagnostic test \eqn{k},
 #' the location parameters are
 #'
 #' \deqn{
-#' \eta_{0it} = \beta_{0t} + u_{0i} + \delta_{0it}
+#' \eta_{0ik} = \beta_{0k} + u_{0i} + \delta_{0ik}
 #' }
 #'
 #' and
 #'
 #' \deqn{
-#' \eta_{1it} = \beta_{1t} + u_{1i} + \delta_{1it},
+#' \eta_{1ik} = \beta_{1k} + u_{1i} + \delta_{1ik},
 #' }
 #'
-#' where \eqn{\beta_{0t}} and \eqn{\beta_{1t}} are
+#' where \eqn{\beta_{0k}} and \eqn{\beta_{1k}} are
 #' test-specific location parameters for non-diseased
 #' and diseased participants, respectively.
 #'
@@ -125,13 +146,13 @@
 #' The study-test-arm random effects are assumed independent:
 #'
 #' \deqn{
-#' \delta_{0it} \sim N(0,\tau_0^2)
+#' \delta_{0ik} \sim N(0,\tau_0^2)
 #' }
 #'
 #' and
 #'
 #' \deqn{
-#' \delta_{1it} \sim N(0,\tau_1^2).
+#' \delta_{1ik} \sim N(0,\tau_1^2).
 #' }
 #'
 #' Arm-level random effects are independent of the shared
@@ -222,6 +243,7 @@ fitHoyerNMA <- function(data,
                         eval_threshold=NULL,
                         conflevel=0.95,
                         dist="loglogistic",
+                        constrain=NULL,
                         verbose=FALSE,
                         ...){
   
@@ -320,7 +342,11 @@ fitHoyerNMA <- function(data,
   res2 <- list(restructured=restructured2,
                original=original2)
   
-  fit <- fitHoyerNMAAFT(res2,init2,eval_threshold=eval_threshold,conflevel=conflevel,verbose=verbose)
+  fit <- fitHoyerNMAAFT(res2,init2,
+                        eval_threshold=eval_threshold,
+                        conflevel=conflevel,
+                        constrain=constrain,
+                        verbose=verbose)
   
   return(fit)
 }
@@ -385,6 +411,27 @@ fitHoyerNMA <- function(data,
 #' positive numeric evaluation thresholds for each test.
 #' List names must match the test labels in \code{init}.
 #'
+#' @param constrain Optional character string specifying
+#' constraints on the test-specific fixed-effect
+#' distributional parameters:
+#' \describe{
+#' \item{\code{NULL}}{
+#' No constraints on the test-specific fixed-effect
+#' parameters. Default.
+#' }
+#' \item{"roc"}{
+#' Constrains the ROC parameters
+#' \eqn{\log(\lambda_{0g}/\lambda_{1g})} and
+#' \eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+#' to be common across tests, resulting in
+#' identical fixed-effect ROC curves.
+#' }
+#' \item{"all"}{
+#' Constrains all test-specific location and
+#' distributional scale parameters to be common.
+#' }
+#' }
+#'
 #' @param verbose Whether TMB optimization output
 #' should be printed. Defaults to \code{FALSE}.
 #'
@@ -397,13 +444,13 @@ fitHoyerNMA <- function(data,
 #' The location parameters are
 #'
 #' \deqn{
-#' \eta_{0it} = \beta_{0t} + u_{0i} + \delta_{0it}
+#' \eta_{0ik} = \beta_{0k} + u_{0i} + \delta_{0ik}
 #' }
 #'
 #' and
 #'
 #' \deqn{
-#' \eta_{1it} = \beta_{1t} + u_{1i} + \delta_{1it}.
+#' \eta_{1ik} = \beta_{1k} + u_{1i} + \delta_{1ik}.
 #' }
 #'
 #' The shared study-level random effects follow a
@@ -457,6 +504,8 @@ fitHoyerNMA <- function(data,
 #' \item{sensspec}{Test-specific sensitivity and
 #' specificity estimates at the selected thresholds}
 #' \item{tests}{Diagnostic test labels}
+#' \item{constrain}{Selected constraint on the
+#' test-specific fixed-effect parameters.}
 #' }
 #'
 #' @references
@@ -477,11 +526,23 @@ fitHoyerNMA <- function(data,
 #'
 #' @export
 fitHoyerNMAAFT <- function(data, 
-                                init, 
-                                conflevel=0.95, 
-                                eval_threshold, 
-                                verbose=FALSE) {
-  
+                           init, 
+                           conflevel=0.95, 
+                           eval_threshold, 
+                           constrain=NULL,
+                           verbose=FALSE) {
+  allowed_constraints <- c("roc","all")
+  if (!is.null(constrain)) {
+    if (!is.character(constrain) ||
+        length(constrain) != 1 ||
+        !constrain %in% allowed_constraints) {
+      stop(
+        "'constrain' must be one of: ",
+        paste(shQuote(allowed_constraints), collapse = ", "),
+        " or NULL."
+      )
+    }
+  }
   # Extract components
   datao   <- data$original
   testdir <- unique(datao$testdirection)
@@ -538,6 +599,8 @@ fitHoyerNMAAFT <- function(data,
     dist      = init$distcode[1]
   )
   
+  init_ratio   <- log(init$lambda0_init/init$lambda1_init)
+  init_delta   <- (init$beta1_init - init$beta0_init) / init$lambda1_init
   log_su0_init <- mean(log(init$su0_init))
   log_su1_init <- mean(log(init$su1_init))
   sigma_fraction <- 0.7
@@ -545,9 +608,9 @@ fitHoyerNMAAFT <- function(data,
   # Parameters
   parameters <- list(
     beta0       = init$beta0_init,
-    log_lambda0 = log(init$lambda0_init),
-    beta1       = init$beta1_init,
     log_lambda1 = log(init$lambda1_init),
+    log_ratio   = init_ratio,
+    delta       = init_delta,
     log_su0     = log_su0_init+0.5*log(sigma_fraction),
     log_su1     = log_su1_init+0.5*log(sigma_fraction),
     rho_trans   = mean(atanh(init$coru0u1_init)),
@@ -559,7 +622,19 @@ fitHoyerNMAAFT <- function(data,
     delta1 = rep(0, dat2$narm)
   )
   
-  # map <- list()
+  map <- list()
+  if(!is.null(constrain)){
+    if (constrain == "roc") {
+      map$log_ratio <- factor(rep(1, ntest))
+      map$delta     <- factor(rep(1, ntest))
+    }
+    if (constrain == "all"){
+      map$beta0       <- factor(rep(1, ntest))
+      map$log_lambda1 <- factor(rep(1, ntest))
+      map$log_ratio   <- factor(rep(1, ntest))
+      map$delta       <- factor(rep(1, ntest))
+    }
+  }
   
   dat2$model <- "HoyerNMA"
   
@@ -567,7 +642,7 @@ fitHoyerNMAAFT <- function(data,
   obj <- TMB::MakeADFun(data=dat2,
                         parameters=parameters,
                         random = c("u0", "u1", "delta0", "delta1"),
-                        #map = map,
+                        map = map,
                         silent = !verbose,
                         DLL = "dtametaTMB_TMBExports")
   # Optimization
@@ -614,7 +689,8 @@ fitHoyerNMAAFT <- function(data,
     sdreport2    = rep2,
     distcode     = dat2$dist,
     sensspec     = sesp,
-    tests        = test
+    tests        = test,
+    constrain    = constrain
   )
   
   # Assign class

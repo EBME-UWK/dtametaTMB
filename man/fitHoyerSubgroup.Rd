@@ -19,6 +19,7 @@ fitHoyerSubgroup(
   eval_threshold = NULL,
   conflevel = 0.95,
   dist = "loglogistic",
+  constrain = NULL,
   variances = c("common", "unequal"),
   verbose = FALSE,
   ...
@@ -79,6 +80,27 @@ Defaults to \code{0.95}.}
 distribution for the AFT model. One of \code{"weibull"},
 \code{"lognormal"}, or \code{"loglogistic"} (default).}
 
+\item{constrain}{Optional character string specifying
+constraints on the subgroup-specific fixed-effect
+distributional parameters:
+\describe{
+\item{\code{NULL}}{
+No constraints on the subgroup-specific fixed-effect
+parameters. Default.
+}
+\item{"roc"}{
+Constrains the ROC parameters
+\eqn{\log(\lambda_{0g}/\lambda_{1g})} and
+\eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+to be common across subgroups, resulting in
+identical fixed-effect ROC curves.
+}
+\item{"all"}{
+Constrains all subgroup-specific location and
+distributional scale parameters to be common.
+}
+}}
+
 \item{variances}{Character string specifying the
 between-study variance-covariance structure:
 \describe{
@@ -112,6 +134,8 @@ with subgroup-specific parameter names}
 \item{sensspec}{Subgroup-specific sensitivity and
 specificity estimates at the selected thresholds}
 \item{subgroups}{Subgroup labels}
+\item{constrain}{Selected constraint on the
+subgroup-specific fixed-effect parameters.}
 \item{variances}{Selected variance-covariance structure}
 }
 }
@@ -169,15 +193,17 @@ Under \code{variances = "common"}, the random-effect
 standard deviations and correlation are constrained
 to be equal across subgroups.
 
-The distributional scale parameters are always
-subgroup-specific.
-
 When \code{variances = "unequal"}, the likelihood
 factorizes across subgroups, provided that each study
 belongs to exactly one subgroup.
 The resulting model is equivalent to fitting separate
 Hoyer models to the subgroups, apart from numerical
 optimization differences.
+
+The distributional scale parameters are subgroup-specific
+under \code{constrain = NULL} and
+\code{constrain = "roc"}, but common across subgroups
+under \code{constrain = "all"}.
 
 Missing values are removed during data restructuring.
 A message identifies the affected studies.

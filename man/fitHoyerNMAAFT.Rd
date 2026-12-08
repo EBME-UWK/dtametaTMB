@@ -4,7 +4,14 @@
 \alias{fitHoyerNMAAFT}
 \title{Fit Threshold-Based Bivariate Time-to-Event NMA Model (HoyerAFT)}
 \usage{
-fitHoyerNMAAFT(data, init, conflevel = 0.95, eval_threshold, verbose = FALSE)
+fitHoyerNMAAFT(
+  data,
+  init,
+  conflevel = 0.95,
+  eval_threshold,
+  constrain = NULL,
+  verbose = FALSE
+)
 }
 \arguments{
 \item{data}{A list containing:
@@ -49,6 +56,27 @@ selected thresholds. Defaults to \code{0.95}.}
 positive numeric evaluation thresholds for each test.
 List names must match the test labels in \code{init}.}
 
+\item{constrain}{Optional character string specifying
+constraints on the test-specific fixed-effect
+distributional parameters:
+\describe{
+\item{\code{NULL}}{
+No constraints on the test-specific fixed-effect
+parameters. Default.
+}
+\item{"roc"}{
+Constrains the ROC parameters
+\eqn{\log(\lambda_{0g}/\lambda_{1g})} and
+\eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+to be common across tests, resulting in
+identical fixed-effect ROC curves.
+}
+\item{"all"}{
+Constrains all test-specific location and
+distributional scale parameters to be common.
+}
+}}
+
 \item{verbose}{Whether TMB optimization output
 should be printed. Defaults to \code{FALSE}.}
 }
@@ -66,6 +94,8 @@ inheriting from \code{"HoyerAFT"} and
 \item{sensspec}{Test-specific sensitivity and
 specificity estimates at the selected thresholds}
 \item{tests}{Diagnostic test labels}
+\item{constrain}{Selected constraint on the
+test-specific fixed-effect parameters.}
 }
 }
 \description{
@@ -91,13 +121,13 @@ across studies.
 The location parameters are
 
 \deqn{
-\eta_{0it} = \beta_{0t} + u_{0i} + \delta_{0it}
+\eta_{0ik} = \beta_{0k} + u_{0i} + \delta_{0ik}
 }
 
 and
 
 \deqn{
-\eta_{1it} = \beta_{1t} + u_{1i} + \delta_{1it}.
+\eta_{1ik} = \beta_{1k} + u_{1i} + \delta_{1ik}.
 }
 
 The shared study-level random effects follow a

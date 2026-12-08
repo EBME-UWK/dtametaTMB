@@ -2,7 +2,7 @@
 
 * `fitHSROCnet()` implements an arm-based HSROC diagnostic test accuracy network meta-analysis model.
 
-* `fitHoyerSubgroup()` and `fitHoyerNMA()` implements subgroup and arm-based network meta-analysis for
+* `fitHoyerSubgroup()` and `fitHoyerNMA()` implement subgroup and arm-based network meta-analysis for
    diagnostic studies reporting 2x2 tables at multiple thresholds.
 
 # dtametaTMB 0.1.5

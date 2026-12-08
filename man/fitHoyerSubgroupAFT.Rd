@@ -9,6 +9,7 @@ fitHoyerSubgroupAFT(
   init,
   conflevel = 0.95,
   eval_threshold,
+  constrain = NULL,
   variances = c("common", "unequal"),
   verbose = FALSE
 )
@@ -58,6 +59,27 @@ List names must match the subgroup labels in \code{init}.
 The evaluation thresholds are used to calculate
 subgroup-specific sensitivity and specificity estimates
 and their confidence intervals.}
+
+\item{constrain}{Optional character string specifying
+constraints on the subgroup-specific fixed-effect
+distributional parameters:
+\describe{
+\item{\code{NULL}}{
+No constraints on the subgroup-specific fixed-effect
+parameters. Default.
+}
+\item{"roc"}{
+Constrains the ROC parameters
+\eqn{\log(\lambda_{0g}/\lambda_{1g})} and
+\eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+to be common across subgroups, resulting in
+identical fixed-effect ROC curves.
+}
+\item{"all"}{
+Constrains all subgroup-specific location and
+distributional scale parameters to be common.
+}
+}}
 
 \item{variances}{Character string specifying the
 between-study variance-covariance structure:

@@ -40,17 +40,24 @@ Type HoyerSubgroup(objective_function<Type>* obj)
     /* ===== FIXED EFFECTS ===== */
 
     PARAMETER_VECTOR(beta0);
-    PARAMETER_VECTOR(log_lambda0);
-    PARAMETER_VECTOR(beta1);
     PARAMETER_VECTOR(log_lambda1);
+    PARAMETER_VECTOR(log_ratio);
+    PARAMETER_VECTOR(delta);
 
-    vector<Type> lambda0 = exp(log_lambda0);
-    vector<Type> lambda1 = exp(log_lambda1);
+    vector<Type> beta1(nsubgroup);
+    vector<Type> lambda0(nsubgroup);
+    vector<Type> lambda1(nsubgroup);
 
-    if(beta0.size()  != nsubgroup)  error("Test-specific parameter length mismatch");
-    if(beta1.size()  != nsubgroup)  error("Test-specific parameter length mismatch");
-    if(lambda0.size() != nsubgroup) error("Test-specific parameter length mismatch");
-    if(lambda1.size() != nsubgroup) error("Test-specific parameter length mismatch");
+    for (int g=0; g<nsubgroup; g++) {
+       lambda1(g) = exp(log_lambda1(g));
+       lambda0(g) = exp(log_lambda1(g) + log_ratio(g));
+       beta1(g) = beta0(g) + lambda1(g) * delta(g);
+    }
+
+    if(beta0.size()  != nsubgroup)  error("Subgroup-specific parameter length mismatch");
+    if(delta.size()  != nsubgroup)  error("Subgroup-specific parameter length mismatch");
+    if(log_ratio.size() != nsubgroup) error("Subgroup-specific parameter length mismatch");
+    if(lambda1.size() != nsubgroup) error("Subgroup-specific parameter length mismatch");
 
     /* ===== STUDY-LEVEL RANDOM EFFECTS ===== */
 
@@ -182,6 +189,8 @@ Type HoyerSubgroup(objective_function<Type>* obj)
     REPORT(su1);
     REPORT(rho);
     REPORT(covu0u1);
+    REPORT(log_ratio);
+    REPORT(delta);
 
     REPORT(logitSurv1); //=logitSens for testdirection="greater" but logitfnr  for testdirection="less"
     REPORT(logitSurv0); //=logitfpr  for testdirection="greater" but logitspec for testdirection="less"
@@ -194,6 +203,8 @@ Type HoyerSubgroup(objective_function<Type>* obj)
     ADREPORT(su1);
     ADREPORT(rho);
     ADREPORT(covu0u1);
+    ADREPORT(log_ratio);
+    ADREPORT(delta);
 
     ADREPORT(logitSurv1); //=logitSens for testdirection="greater" but logitfnr  for testdirection="less"
     ADREPORT(logitSurv0); //=logitfpr  for testdirection="greater" but logitspec for testdirection="less"

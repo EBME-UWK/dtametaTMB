@@ -6,6 +6,8 @@
 \alias{anova.RutterGatsonis}
 \alias{anova.Nyaga}
 \alias{anova.HSROCnet}
+\alias{anova.HoyerSubgroupAFT}
+\alias{anova.HoyerNMAAFT}
 \title{Likelihood Ratio Tests for Diagnostic Test Accuracy Models}
 \usage{
 \method{anova}{Reitsma}(object, ..., test = "Chisq")
@@ -15,6 +17,10 @@
 \method{anova}{Nyaga}(object, ..., test = "Chisq")
 
 \method{anova}{HSROCnet}(object, ..., test = "Chisq")
+
+\method{anova}{HoyerSubgroupAFT}(object, ..., test = "Chisq")
+
+\method{anova}{HoyerNMAAFT}(object, ..., test = "Chisq")
 }
 \arguments{
 \item{object}{A fitted model object.}

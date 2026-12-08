@@ -41,16 +41,23 @@ Type HoyerNMA(objective_function<Type>* obj)
     /* ===== FIXED EFFECTS ===== */
 
     PARAMETER_VECTOR(beta0);
-    PARAMETER_VECTOR(log_lambda0);
-    PARAMETER_VECTOR(beta1);
     PARAMETER_VECTOR(log_lambda1);
+    PARAMETER_VECTOR(log_ratio);
+    PARAMETER_VECTOR(delta);
 
-    vector<Type> lambda0 = exp(log_lambda0);
-    vector<Type> lambda1 = exp(log_lambda1);
+    vector<Type> beta1(ntest);
+    vector<Type> lambda0(ntest);
+    vector<Type> lambda1(ntest);
+
+    for (int k=0; k<ntest; k++) {
+       lambda1(k) = exp(log_lambda1(k));
+       lambda0(k) = exp(log_lambda1(k) + log_ratio(k));
+       beta1(k) = beta0(k) + lambda1(k) * delta(k);
+    }
 
     if(beta0.size()  != ntest)  error("Test-specific parameter length mismatch");
-    if(beta1.size()  != ntest)  error("Test-specific parameter length mismatch");
-    if(lambda0.size() != ntest) error("Test-specific parameter length mismatch");
+    if(delta.size()  != ntest)  error("Test-specific parameter length mismatch");
+    if(log_ratio.size() != ntest) error("Test-specific parameter length mismatch");
     if(lambda1.size() != ntest) error("Test-specific parameter length mismatch");
 
     /* ===== STUDY-LEVEL RANDOM EFFECTS ===== */
@@ -198,6 +205,9 @@ Type HoyerNMA(objective_function<Type>* obj)
     REPORT(covu0u1);
     REPORT(tau0);
     REPORT(tau1);
+    REPORT(log_ratio);
+    REPORT(delta);
+
 
     REPORT(logitSurv1); //=logitSens for testdirection="greater" but logitfnr  for testdirection="less"
     REPORT(logitSurv0); //=logitfpr  for testdirection="greater" but logitspec for testdirection="less"
@@ -212,6 +222,8 @@ Type HoyerNMA(objective_function<Type>* obj)
     ADREPORT(covu0u1);
     ADREPORT(tau0);
     ADREPORT(tau1);
+    ADREPORT(log_ratio);
+    ADREPORT(delta);
 
     ADREPORT(logitSurv1); //=logitSens for testdirection="greater" but logitfnr  for testdirection="less"
     ADREPORT(logitSurv0); //=logitfpr  for testdirection="greater" but logitspec for testdirection="less"

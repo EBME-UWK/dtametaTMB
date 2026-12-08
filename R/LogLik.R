@@ -213,3 +213,15 @@ anova.Nyaga <- function(object, ..., test = "Chisq") {
 anova.HSROCnet <- function(object, ..., test = "Chisq") {
   anova_lrt(object, ..., test = test)
 }
+
+#' @rdname anova.dtametaTMB
+#' @export
+anova.HoyerSubgroupAFT <- function(object, ..., test = "Chisq") {
+  anova_lrt(object, ..., test = test)
+}
+
+#' @rdname anova.dtametaTMB
+#' @export
+anova.HoyerNMAAFT <- function(object, ..., test = "Chisq") {
+  anova_lrt(object, ..., test = test)
+}

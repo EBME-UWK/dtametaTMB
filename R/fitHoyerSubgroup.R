@@ -72,6 +72,27 @@
 #' distribution for the AFT model. One of \code{"weibull"},
 #' \code{"lognormal"}, or \code{"loglogistic"} (default).
 #'
+#' @param constrain Optional character string specifying
+#' constraints on the subgroup-specific fixed-effect
+#' distributional parameters:
+#' \describe{
+#' \item{\code{NULL}}{
+#' No constraints on the subgroup-specific fixed-effect
+#' parameters. Default.
+#' }
+#' \item{"roc"}{
+#' Constrains the ROC parameters
+#' \eqn{\log(\lambda_{0g}/\lambda_{1g})} and
+#' \eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+#' to be common across subgroups, resulting in
+#' identical fixed-effect ROC curves.
+#' }
+#' \item{"all"}{
+#' Constrains all subgroup-specific location and
+#' distributional scale parameters to be common.
+#' }
+#' }
+#' 
 #' @param variances Character string specifying the
 #' between-study variance-covariance structure:
 #' \describe{
@@ -124,15 +145,17 @@
 #' standard deviations and correlation are constrained
 #' to be equal across subgroups.
 #'
-#' The distributional scale parameters are always
-#' subgroup-specific.
-#'
 #' When \code{variances = "unequal"}, the likelihood
 #' factorizes across subgroups, provided that each study
 #' belongs to exactly one subgroup.
 #' The resulting model is equivalent to fitting separate
 #' Hoyer models to the subgroups, apart from numerical
 #' optimization differences.
+#' 
+#' The distributional scale parameters are subgroup-specific
+#' under \code{constrain = NULL} and
+#' \code{constrain = "roc"}, but common across subgroups
+#' under \code{constrain = "all"}.
 #'
 #' Missing values are removed during data restructuring.
 #' A message identifies the affected studies.
@@ -152,6 +175,8 @@
 #' \item{sensspec}{Subgroup-specific sensitivity and
 #' specificity estimates at the selected thresholds}
 #' \item{subgroups}{Subgroup labels}
+#' \item{constrain}{Selected constraint on the
+#' subgroup-specific fixed-effect parameters.}
 #' \item{variances}{Selected variance-covariance structure}
 #' }
 #'
@@ -180,6 +205,7 @@ fitHoyerSubgroup <- function(data,
                              eval_threshold=NULL,
                              conflevel=0.95,
                              dist="loglogistic",
+                             constrain=NULL,
                              variances=c("common","unequal"),
                              verbose=FALSE,
                              ...){
@@ -281,7 +307,12 @@ fitHoyerSubgroup <- function(data,
   res2 <- list(restructured=restructured2,
                original=original2)
   
-  fit <- fitHoyerSubgroupAFT(res2,init2,eval_threshold=eval_threshold,conflevel=conflevel,variances=variances,verbose=verbose)
+  fit <- fitHoyerSubgroupAFT(res2,init2,
+                             eval_threshold=eval_threshold,
+                             conflevel=conflevel,
+                             constrain=constrain,
+                             variances=variances,
+                             verbose=verbose)
   
   return(fit)
 }
@@ -351,6 +382,27 @@ fitHoyerSubgroup <- function(data,
 #' subgroup-specific sensitivity and specificity estimates
 #' and their confidence intervals.
 #'
+#' @param constrain Optional character string specifying
+#' constraints on the subgroup-specific fixed-effect
+#' distributional parameters:
+#' \describe{
+#' \item{\code{NULL}}{
+#' No constraints on the subgroup-specific fixed-effect
+#' parameters. Default.
+#' }
+#' \item{"roc"}{
+#' Constrains the ROC parameters
+#' \eqn{\log(\lambda_{0g}/\lambda_{1g})} and
+#' \eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+#' to be common across subgroups, resulting in
+#' identical fixed-effect ROC curves.
+#' }
+#' \item{"all"}{
+#' Constrains all subgroup-specific location and
+#' distributional scale parameters to be common.
+#' }
+#' }
+#' 
 #' @param variances Character string specifying the
 #' between-study variance-covariance structure:
 #' \describe{
@@ -481,10 +533,23 @@ fitHoyerSubgroupAFT <- function(data,
                                 init, 
                                 conflevel=0.95, 
                                 eval_threshold, 
+                                constrain = NULL,
                                 variances = c("common","unequal"),
                                 verbose=FALSE) {
   
   variances <- match.arg(variances)
+  allowed_constraints <- c("roc","all")
+  if (!is.null(constrain)) {
+    if (!is.character(constrain) ||
+        length(constrain) != 1 ||
+        !constrain %in% allowed_constraints) {
+      stop(
+        "'constrain' must be one of: ",
+        paste(shQuote(allowed_constraints), collapse = ", "),
+        " or NULL."
+      )
+    }
+  }
   # Extract components
   datao   <- data$original
   testdir <- unique(datao$testdirection)
@@ -546,12 +611,14 @@ fitHoyerSubgroupAFT <- function(data,
     dist      = init$distcode[1]
   )
   
+  init_ratio <- log(init$lambda0_init/init$lambda1_init)
+  init_delta <- (init$beta1_init - init$beta0_init)/init$lambda1_init
   # Parameters
   parameters <- list(
     beta0       = init$beta0_init,
-    log_lambda0 = log(init$lambda0_init),
-    beta1       = init$beta1_init,
     log_lambda1 = log(init$lambda1_init),
+    log_ratio   = init_ratio,
+    delta       = init_delta,
     log_su0     = log(init$su0_init),
     log_su1     = log(init$su1_init),
     rho_trans   = atanh(init$coru0u1_init),
@@ -564,6 +631,18 @@ fitHoyerSubgroupAFT <- function(data,
     map$log_su0 = factor(rep(1, nsubgroup))
     map$log_su1 = factor(rep(1, nsubgroup))
     map$rho_trans = factor(rep(1, nsubgroup))
+  }
+  if(!is.null(constrain)){
+    if (constrain == "roc") {
+      map$log_ratio <- factor(rep(1, nsubgroup))
+      map$delta     <- factor(rep(1, nsubgroup))
+    }
+    if (constrain == "all"){
+      map$beta0       <- factor(rep(1, nsubgroup))
+      map$log_lambda1 <- factor(rep(1, nsubgroup))
+      map$log_ratio   <- factor(rep(1, nsubgroup))
+      map$delta       <- factor(rep(1, nsubgroup))
+    }
   }
 
   dat2$model <- "HoyerSubgroup"
@@ -620,6 +699,7 @@ fitHoyerSubgroupAFT <- function(data,
     distcode     = dat2$dist,
     sensspec     = sesp,
     subgroups    = groups,
+    constrain    = constrain,
     variances    = variances
   )
   
@@ -634,7 +714,9 @@ fitHoyerSubgroupAFT <- function(data,
 #' @noRd
 rename_hoyersub_rows <- function(ss, lsub) {
   rn <- rownames(ss)
-  params <- c("beta0", "beta1","lambda0", "lambda1","su0","su1","rho","covu0u1")
+  params <- c("beta0", "beta1","lambda0", "lambda1",
+              "su0","su1","rho","covu0u1",
+              "log_ratio","delta")
   for (p in params) {
     i <- which(rn == p)
     rn[i] <- paste0(p, "_", lsub)

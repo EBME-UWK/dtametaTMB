@@ -19,6 +19,7 @@ fitHoyerNMA(
   eval_threshold = NULL,
   conflevel = 0.95,
   dist = "loglogistic",
+  constrain = NULL,
   verbose = FALSE,
   ...
 )
@@ -78,6 +79,27 @@ Defaults to \code{0.95}.}
 distribution for the AFT model. One of \code{"weibull"},
 \code{"lognormal"}, or \code{"loglogistic"} (default).}
 
+\item{constrain}{Optional character string specifying
+constraints on the test-specific fixed-effect
+distributional parameters:
+\describe{
+\item{\code{NULL}}{
+No constraints on the test-specific fixed-effect
+parameters. Default.
+}
+\item{"roc"}{
+Constrains the ROC parameters
+\eqn{\log(\lambda_{0g}/\lambda_{1g})} and
+\eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+to be common across tests, resulting in
+identical fixed-effect ROC curves.
+}
+\item{"all"}{
+Constrains all test-specific location and
+distributional scale parameters to be common.
+}
+}}
+
 \item{verbose}{Whether TMB optimization output should
 be printed. Defaults to \code{FALSE}.}
 
@@ -130,20 +152,20 @@ parameters to vary between diagnostic tests while
 accounting for dependence between tests evaluated
 within the same study.
 
-For study \eqn{i} and diagnostic test \eqn{t},
+For study \eqn{i} and diagnostic test \eqn{k},
 the location parameters are
 
 \deqn{
-\eta_{0it} = \beta_{0t} + u_{0i} + \delta_{0it}
+\eta_{0ik} = \beta_{0k} + u_{0i} + \delta_{0ik}
 }
 
 and
 
 \deqn{
-\eta_{1it} = \beta_{1t} + u_{1i} + \delta_{1it},
+\eta_{1ik} = \beta_{1k} + u_{1i} + \delta_{1ik},
 }
 
-where \eqn{\beta_{0t}} and \eqn{\beta_{1t}} are
+where \eqn{\beta_{0k}} and \eqn{\beta_{1k}} are
 test-specific location parameters for non-diseased
 and diseased participants, respectively.
 
@@ -167,13 +189,13 @@ The covariance matrix is
 The study-test-arm random effects are assumed independent:
 
 \deqn{
-\delta_{0it} \sim N(0,\tau_0^2)
+\delta_{0ik} \sim N(0,\tau_0^2)
 }
 
 and
 
 \deqn{
-\delta_{1it} \sim N(0,\tau_1^2).
+\delta_{1ik} \sim N(0,\tau_1^2).
 }
 
 Arm-level random effects are independent of the shared
