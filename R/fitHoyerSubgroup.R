@@ -145,7 +145,8 @@
 #' standard deviations and correlation are constrained
 #' to be equal across subgroups.
 #'
-#' When \code{variances = "unequal"}, the likelihood
+#' When \code{variances = "unequal"} and \code{constrain=NULL}, 
+#' the likelihood
 #' factorizes across subgroups, provided that each study
 #' belongs to exactly one subgroup.
 #' The resulting model is equivalent to fitting separate
@@ -457,25 +458,8 @@ fitHoyerSubgroup <- function(data,
 #' Under \code{variances = "unequal"}, all covariance
 #' parameters are estimated separately.
 #'
-#' The location and distributional scale parameters
-#' remain subgroup-specific under both options.
-#'
-#' Study-level random effects are integrated out using
-#' the Laplace approximation implemented in TMB.
-#'
-#' Model fitting is performed using \code{nlminb}.
-#' Standard errors are obtained using
-#' \code{TMB::sdreport}.
-#'
-#' Positive scale parameters and random-effect standard
-#' deviations are estimated on the logarithmic scale.
-#' Correlations are estimated using a transformed
-#' hyperbolic tangent parameterization.
-#'
-#' Evaluation thresholds are flattened into a single
-#' vector with corresponding subgroup indices.
-#' This allows different numbers of evaluation
-#' thresholds across subgroups.
+#' Under \code{constrain = "all"}, the location and
+#' distributional scale parameters are common across subgroups.
 #' 
 #' @examples
 #' \dontrun{
@@ -509,6 +493,8 @@ fitHoyerSubgroup <- function(data,
 #' \item{sensspec}{Subgroup-specific sensitivity and
 #' specificity estimates at the selected thresholds}
 #' \item{subgroups}{Subgroup labels}
+#' \item{constrain}{Selected constraint on the
+#' subgroup-specific fixed-effect parameters.}
 #' \item{variances}{Selected variance-covariance structure}
 #' }
 #'

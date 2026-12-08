@@ -5,9 +5,12 @@
 #'
 #' Implemented methods
 #'
-#' * Reitsma model
+#' * Reitsma bivariate random-effects model
 #' * Rutter-Gatsonis HSROC model
-#' * Hoyer multiple-threshold model
+#' * Nyaga arm-based network meta-analysis
+#' * HSROC network meta-analysis
+#' * Hoyer multiple-threshold models
+#' * Hoyer subgroup and network extensions
 #' * Latent class analysis for studies with an imperfect reference standard
 #'
 #' Main workflow
@@ -16,9 +19,13 @@
 #' * fitReitsmaTMB() -> print() -> summary() -> plot() -> forest()
 #' * fitReitsmaSubgroup() -> print() -> summary() -> plot() -> forest()
 #' * fitReitsmaSubgroupTMB() -> print() -> summary() -> plot() -> forest()
+#' * fitNyaga() -> print() -> summary() -> plot() -> forest()
 #' * fitRutterGatsonis() -> print() -> summary() -> plot() -> forest()
 #' * fitRutterGatsonisSubgroup() -> print() -> summary() -> plot() -> forest()
+#' * fitHSROCnet -> print() -> summary() -> plot() -> forest()
 #' * fitHoyer() -> print() -> summary() -> plot() -> forest()
+#' * fitHoyerSubgroup() -> print() -> summary() -> plot() -> forest()
+#' * fitHoyerNMA() -> print() -> summary() -> plot() -> forest()
 #' * fitReitsmaLCA() -> print() -> summary() -> plot() -> forest()
 #' * fitReitsmaSubgroupLCA() -> print() -> summary() -> plot() -> forest()
 #' * fitRutterGatsonisLCA() -> print() -> summary() -> plot() -> forest()
@@ -31,7 +38,9 @@
 #' * diabetes
 #' * dementia
 #' * FENO
+#' * HPV
 #' * pap
+#' * prostate
 #' * RF
 #' * schuetz
 #' * tub

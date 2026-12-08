@@ -20,6 +20,7 @@ fitHoyerNMA(
   conflevel = 0.95,
   dist = "loglogistic",
   constrain = NULL,
+  tau_constrain = NULL,
   verbose = FALSE,
   ...
 )
@@ -100,6 +101,28 @@ distributional scale parameters to be common.
 }
 }}
 
+\item{tau_constrain}{Optional character vector specifying arm-level
+variance components to be fixed at zero.
+
+Allowed values are:
+\describe{
+\item{\code{NULL}}{
+Both arm-level variance components, \eqn{\tau_0^2} and
+\eqn{\tau_1^2}, are estimated. This is the default.
+}
+\item{\code{"tau0"}}{
+The arm-level variance \eqn{\tau_0^2}, is fixed at zero.
+}
+\item{\code{"tau1"}}{
+The arm-level variance \eqn{\tau_1^2}, is fixed at zero.
+}
+}
+
+Both arm-level variance components may be fixed at zero by specifying
+\code{tau_constrain = c("tau0", "tau1")}. In that case, all
+residual heterogeneity among study-test arms is removed, while the
+shared study-level variance-covariance structure remains.}
+
 \item{verbose}{Whether TMB optimization output should
 be printed. Defaults to \code{FALSE}.}
 
@@ -119,6 +142,9 @@ inheriting from \code{"HoyerAFT"} and
 \item{sensspec}{Test-specific sensitivity and
 specificity estimates at the selected thresholds}
 \item{tests}{Diagnostic test labels}
+\item{constrain}{Selected constraint on the
+test-specific fixed-effect parameters.}
+\item{tau_constrain}{Arm-level variance components fixed at zero}
 }
 }
 \description{
@@ -215,18 +241,10 @@ and
 
 The model uses common study-level and arm-level
 variance parameters across diagnostic tests.
-Test-specific location and distributional scale
-parameters remain unrestricted.
-
-Study-level and arm-level random effects are integrated
-out using the Laplace approximation implemented in TMB.
-
-The likelihood factorizes across independent studies,
-while accounting for the dependence between test arms
-within each study.
-
-Missing values are removed during data restructuring.
-A message identifies the affected studies.
+Test-specific location and distributional scale parameters
+are unrestricted by default. They can be constrained to produce identical
+fixed-effect ROC curves \code{(constrain = "roc")} or
+identical underlying distributions \code{(constrain = "all")}.
 }
 \examples{
 \dontrun{

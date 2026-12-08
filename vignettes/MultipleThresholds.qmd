@@ -1,0 +1,515 @@
+---
+title: "Meta- and Network Meta-Analysis with Multiple Thresholds"
+subtitle: "Hoyer Bivariate Time-to-Event Models"
+format: 
+#  html:
+#   toc: TRUE
+   pdf
+vignette: >
+  %\VignetteIndexEntry{Meta- and Network Meta-Analysis with Multiple Thresholds}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{quarto::html}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+library(dtametaTMB)
+```
+
+## How do I use the Hoyer model?
+
+The Hoyer model assumes that the diagnostic test measurement arises from a latent continuous variable $Y_{j}$, with $j=0$ for the non-diseased individuals and $j=1$ for the diseased, which follows a parametric survival distribution.
+The observed test results correspond to interval-censored observations of this latent variable due to the use of thresholds.
+
+### Which distributions does `dtametaTMB` support?
+
+The latent variable $Y_{j}$ is assumed to follow a location–scale family:
+
+$$Y_{j} \sim F(\mu_{j}, \phi_j),$$
+
+where:
+
+- $\mu_j$ is a study-specific location parameter
+- $\phi_j$ is a scale parameter
+
+Common choices for $F$ include:
+
+#### Weibull distribution
+
+$$f(y; \mu_j, \phi_j) = \mu_j \phi_j y^{\phi_j - 1} \exp(-\mu_j y^{\phi_j})$$
+
+#### Log-normal distribution
+
+$$f(y; \mu_j, \phi_j) =
+\frac{1}{\phi_j y}
+\varphi\!\left(\frac{\log(y) - \mu_j}{\phi_j}\right)$$
+
+#### Log-logistic distribution
+
+$$f(y; \mu_j, \phi_j) =
+\frac{\mu_j \phi_j y^{\phi_j - 1}}{\left(1 + \mu_j y^{\phi_j}\right)^2}$$
+
+### Random effects structure
+
+To account for between-study heterogeneity and the correlation between diseased and non-diseased groups, we introduce study-specific random effects:
+
+$$\log(y_{0i}) = \beta_{0} + \varepsilon_{0i} + u_{0i}, \quad
+\log(y_{1i}) = \beta_{1} + \varepsilon_{1i} + u_{1i},$$
+
+with
+
+$$\begin{pmatrix}
+u_{0i} \\
+u_{1i}
+\end{pmatrix}
+\sim
+\mathcal{N}
+\left(
+\begin{pmatrix}
+0 \\
+0
+\end{pmatrix},
+\begin{pmatrix}
+\sigma_0^2 & \rho \sigma_0 \sigma_1 \\
+\rho \sigma_0 \sigma_1 & \sigma_1^2
+\end{pmatrix}
+\right).$$
+
+## Censoring mechanism
+
+Because only thresholded outcomes (TN,TP,FN,FP) are observed, the latent variable $Y_{j}$ is subject to censoring.
+
+- Left censoring: $(-\infty,y_k^R]$
+- Interval censoring between adjacent thresholds
+- Right censoring: $(y_k^L, +\infty)$
+
+where $y_k^L$ and $y_k^R$ denote finite threshold values.
+
+### How do I compute sensitivities and specificities?
+
+We can model the ROC curve by predicting sensitivities and specificities (1 - false positive rates) at several threshold values $y$.
+
+#### Weibull distribution
+
+$$S_1(y) = \exp\left(-\exp\left(\frac{\log(y) - \beta_1}{\lambda_1}\right)\right),
+\quad \text{with} \quad \beta_1=-\log{(\mu_1}), \quad \lambda_1 = 1/\phi_1,$$ $$S_0(y) = \exp\left(-\exp\left(\frac{\log(y) - \beta_0}{\lambda_0}\right)\right),
+\quad \text{with} \quad \beta_0=-\log{(\mu_0}), \quad \lambda_0 = 1/\phi_0.$$
+
+#### Log-normal distribution
+
+$$S_1(y) = 1-\Phi\left(\frac{  \log(y) - \beta_1 }{\lambda_1}  \right), \quad \text{with} \quad \beta_1=\mu_1, \quad \lambda_1 = \phi_1,$$
+
+$$S_0(y) = 1-\Phi\left(\frac{ \log(y) - \beta_0 }{\lambda_0}  \right), \quad \text{with} \quad \beta_0=\mu_0, \quad \lambda_0 = \phi_0.$$
+
+#### Log-logistic distribution
+
+$$S_1(y) = \left(1 +\exp\left(\frac{\log(y) - \beta_1}{\lambda_1}\right) \right)^{-1}, \quad \text{with} \quad \beta_1=-\phi^{-1}_1\log{(\mu_1}), \quad \lambda_1 = 1/\phi_1,$$ $$S_0(y) = \left(1 +\exp\left(\frac{\log(y) - \beta_0}{\lambda_0}\right) \right)^{-1}, \quad \text{with} \quad \beta_0=-\phi^{-1}_0\log{(\mu_0}), \quad \lambda_0 = 1/\phi_0.$$
+
+#### How do I interpret test direction?
+
+For tests where larger values indicate disease (`testdirection = "greater"`):
+
+- $S_1(y)$ corresponds to **sensitivity** at threshold y
+- $S_0(y)$ corresponds to the **false positive rate (FPR) = 1 - specificity**
+
+For tests where smaller values indicate disease (`testdirection = "less"`):
+
+- $S_1(y)$ corresponds to the **false negative rate (FNR) = 1 - sensitivity**
+- $S_0(y)$ corresponds to **specificity**
+
+## In a nutshell
+
+By modelling the diagnostic marker as a latent continuous outcome, the Hoyer model:
+
+- naturally accommodates **multiple thresholds per study**
+- provides a unified framework for **interval-censored diagnostic data**
+- preserves the correlation between sensitivity and specificity
+
+The following parameters have to be estimated: $\beta_{0},\; \beta_{1},\; \lambda_0,\; \lambda_1,\; \sigma_0^2,\; \sigma_1^2,\; \text{and } \rho$, where $\lambda_0$ and $\lambda_1$ are transformations of $\phi_0$ and $\phi_1$.
+
+To obtain initial values, it is necessary to specify a smallest (\<\< $\min y$) and largest (\>\> $\max y$) value across all studies, essentially replacing negative and positive infinity for the left and right censored intervals.
+
+## How do I fit the Hoyer model?
+
+```{r}
+#| echo: TRUE
+data("diabetes")
+head(diabetes)
+summary(diabetes$threshold)
+```
+
+The argument `eval_threshold` specifies the values at which sensitivities and specificities are evaluated after model fitting.
+
+```{r}
+#| echo: TRUE
+#| results: 'hide'
+hoyer <- fitHoyer(data=diabetes,
+                  TP=TP,
+                  FP=FP,
+                  FN=FN,
+                  TN=TN,
+                  threshold=threshold,
+                  study=study,
+                  dist="loglogistic",
+                  testdirection="greater",
+                  eval_threshold=c(5.0,5.5,6.0,6.5,7.0,7.5),
+                  smallest=2,
+                  largest=10)
+```
+
+```{r}
+#| echo: TRUE
+hoyer
+summary(hoyer)
+```
+
+## How do I get a summary plot of the Hoyer model?
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 8
+plot(hoyer,
+     main="Diagnostic Test Accuracy Meta-Analysis\nLoglogistic Model")
+```
+
+## How do I get a coupled forest plot?
+
+*Note:* Rendering forest plots may take longer in an interactive R session due to the underlying grid graphics.
+Performance is typically faster when knitting the vignette (e.g. via RMarkdown or Quarto).
+
+```{r}
+#| fig.height: 32
+#| fig.width: 12
+#| echo: TRUE
+#| eval: FALSE
+forest(hoyer)
+```
+
+## How do I fit the Hoyer model to the FeNO dataset?
+
+*Note:* The FeNO data are reproduced from the original source and the supplementary material accompanying the Cochrane Handbook.
+However, the study 'Schneider 2013' contains inconsistent diseased counts (TP + FN).
+To illustrate the Hoyer analysis, we modify the TP counts in rows 118–120 from 39 to 38, restoring a constant total of 154 diseased individuals.
+Other corrections restoring internal consistency are also conceivable.
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 8
+#| eval: FALSE
+data("FENO")
+head(FENO)
+summary(FENO$cutoff)
+# feno <- fitHoyer(data=FENO,
+#                  TP=TP,
+#                  FP=FP,
+#                  FN=FN,
+#                  TN=TN,
+#                  threshold=cutoff,
+#                  study=study,
+#                  dist="loglogistic",
+#                  testdirection="greater",
+#                  eval_threshold=seq(16,40,1),
+#                  smallest=2,
+#                  largest=120)
+#Error in `FUN()`:
+#! Inconsistent diseased counts (TP+FN) within study 'Schneider 2013'.
+#Rows: 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122
+#Counts: 154, 155
+#
+# Let's check the Schneider 2013 study
+check_schneider    <- FENO[110:122,]
+check_schneider$n1 <- with(check_schneider,TP+FN)
+check_schneider$n0 <- with(check_schneider,TN+FP)
+check_schneider
+# Inspection suggests that the TP and/or FN counts
+# in rows 118, 119, 120 may need to be changed.
+# Let's reduce the TP counts from 39 to 38.
+# But other corrections are conceivable as well.
+FENO[118:120,"TP"] <- 38
+### Let's try again
+feno <- fitHoyer(data=FENO,
+                 TP=TP,
+                 FP=FP,
+                 FN=FN,
+                 TN=TN,
+                 threshold=cutoff,
+                 study=study,
+                 dist="loglogistic",
+                 testdirection="greater",
+                 eval_threshold=seq(16,40,1),
+                 smallest=2,
+                 largest=120)
+plot(feno,size="se_revman",scale=0.03,
+     main="Diagnostic Test Accuracy Meta-Analysis\nLoglogistic Model")
+```
+
+## How does `testdirection="less"` work?
+
+We use the synthetic anaemia data set.
+Smaller values in haemoglobin indicate disease.
+
+```{r}
+#| echo: TRUE
+data("anaemia")
+summary(anaemia$threshold)
+```
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+less <-  fitHoyer(data=anaemia,
+                  TP=TP,
+                  FP=FP,
+                  FN=FN,
+                  TN=TN,
+                  threshold=threshold,
+                  study=study,
+                  dist="loglogistic",
+                  testdirection="less",
+                  eval_threshold=c(8,9,10,11,12,13),
+                  smallest=5,
+                  largest=17)
+```
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 8
+#| eval: FALSE
+less
+summary(less)
+plot(less,main="Diagnostic Test Accuracy Meta-Analysis\nLoglogistic Model")
+```
+
+
+## What is the Hoyer subgroup model?
+
+`fitHoyerSubgroup()` extends the interval-censored AFT model to subgroups.
+For study $i$ in subgroup $g$, the latent locations are
+
+$$
+\eta_{0i}=\beta_{0g}+u_{0i},\qquad
+\eta_{1i}=\beta_{1g}+u_{1i},
+$$
+
+$$
+\begin{pmatrix}u_{0i}\\u_{1i}\end{pmatrix}
+\sim \mathcal{N}_2(0,\Sigma_g).
+$$
+
+The option `variances = "common"` uses one bivariate covariance matrix across subgroups, whereas `variances = "unequal"` estimates a separate matrix for each subgroup. 
+
+## The prostate cancer biomarker dataset
+
+The `prostate` dataset contains threshold-specific diagnostic accuracy results for 4K, PCA3 and PHI. The variable `consistent` marks the rows retained for the illustrative analysis after checking the cumulative counts.
+
+```{r}
+#| echo: TRUE
+#| eval: TRUE
+data("prostate")
+prostate2 <- subset(prostate, consistent == 1)
+prostate2$study2 <- paste(prostate2$study, prostate2$test, sep = "_")
+head(prostate2,10)[,1:7]
+```
+
+## How do I fit the Hoyer subgroup model?
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 10
+hoyersub <- fitHoyerSubgroup(data = prostate2,
+                             TP = TP, FP = FP, FN = FN, TN = TN,
+                             study = study2, 
+                             subgroup = test, 
+                             threshold = threshold,
+                             smallest = list("4K" = 0.1, "PCA3" = 0.1, "PHI" = 0.1),
+                             largest = list("4K" = 25, "PCA3" = 85, "PHI" = 85),
+                             variances = "common", 
+                             testdirection="greater",
+                             dist = "loglogistic")
+hoyersub
+summary(hoyersub)
+plot(hoyersub,size="se_revman",nudge_legend=-0.2)
+```
+
+# How can I constrain subgroup ROC curves?
+
+The fixed-effect ROC curve of subgroup $g$ is determined by two quantities:
+
+$$
+A_g=\frac{\lambda_{0g}}{\lambda_{1g}},\qquad
+\Delta_g=\frac{\beta_{1g}-\beta_{0g}}{\lambda_{1g}}.
+$$
+
+Let $z_{jg}=(\log y-\beta_{jg})/\lambda_{jg}$. Then eliminating $y$ gives
+
+$$z_{1g}=A_gz_{0g}-\Delta_g.$$
+
+Therefore, `constrain = "roc"` imposes a common fixed-effect ROC curve by mapping `log_ratio = log(A)` and `delta = Delta` to common values across subgroups. The option `constrain = "all"` additionally makes all four underlying distributional parameters common, imposing $4(G-1)$ restrictions. With `constrain = NULL` (the default), they are unrestricted.
+
+These constraints are independent of the `variances` option. Equal fixed-effect ROC curves do not imply equal distributions of study-specific ROC curves or equal marginal ROC curves after random-effect integration.
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 10
+hoyersub_roc <- fitHoyerSubgroup(data = prostate2,
+                                 TP = TP, FP = FP, FN = FN, TN = TN,
+                                 study = study2, 
+                                 subgroup = test, 
+                                 threshold = threshold,
+                                 smallest = list("4K" = 0.1, "PCA3" = 0.1, "PHI" = 0.1),
+                                 largest = list("4K" = 25, "PCA3" = 85, "PHI" = 85),
+                                 testdirection="greater",
+                                 variances = "common", 
+                                 constrain = "roc")
+anova(hoyersub_roc, hoyersub)
+```
+
+The usual chi-square reference distribution is asymptotic and may be unreliable when nuisance variance or correlation parameters lie near their boundaries.
+
+# What is Hoyer network meta-analysis?
+
+`fitHoyerNMA()` combines threshold-specific results for several diagnostic tests, including studies evaluating more than one test.
+
+For study $i$ and test $k$, the latent locations are
+
+$$
+\eta_{0ik}=\beta_{0k}+u_{0i}+\delta_{0ik},\qquad
+\eta_{1ik}=\beta_{1k}+u_{1i}+\delta_{1ik}.
+$$
+
+The shared study-level effects follow
+
+$$
+\begin{pmatrix}u_{0i}\\u_{1i}\end{pmatrix}
+\sim \mathcal{N}_2(0,\Sigma),
+$$
+
+and the independent arm-level effects follow
+
+$$
+\delta_{0ik}\sim \mathcal{N}(0,\tau_0^2),\qquad
+\delta_{1ik}\sim \mathcal{N}(0,\tau_1^2).
+$$
+
+The arm-level effects are independent of one another and of the shared study effects. The five covariance parameters ($\sigma_0$, $\sigma_1$, $\rho$, $\tau_0$, $\tau_1$) are common across tests.
+
+# How is total heterogeneity defined?
+
+For a future study-test arm, the total latent location variances are
+
+$$
+\operatorname{Var}(u_{0i}+\delta_{0ik})=\sigma_0^2+\tau_0^2,
+\qquad
+\operatorname{Var}(u_{1i}+\delta_{1ik})=\sigma_1^2+\tau_1^2.
+$$
+
+The within-arm covariance is $\rho\sigma_0\sigma_1$, and the resulting total correlation is
+
+$$
+\rho_{\mathrm{total}}=
+\frac{\rho\sigma_0\sigma_1}
+{\sqrt{(\sigma_0^2+\tau_0^2)(\sigma_1^2+\tau_1^2)}}.
+$$
+
+For two different tests evaluated in the same study, their latent non-diseased locations share $\sigma_0^2$, and their diseased locations share $\sigma_1^2$. This models dependence from the common study context, but it does not explicitly model within-participant pairing of index tests.
+
+# How do I fit the Hoyer network model?
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 10
+hoyernma <- fitHoyerNMA(data = prostate2,
+                        TP = TP, FP = FP, FN = FN, TN = TN,
+                        study = study, 
+                        test = test, 
+                        threshold = threshold,
+                        smallest = list("4K" = 0.1, "PCA3" = 0.1, "PHI" = 0.1),
+                        largest = list("4K" = 25, "PCA3" = 85, "PHI" = 85),
+                        testdirection="greater",
+                        dist = "loglogistic")
+hoyernma
+summary(hoyernma)
+plot(hoyernma,size="se_revman",nudge_legend=-0.2)
+```
+
+The estimated shared study-level correlation is close to its upper boundary. Its Wald standard error should be interpreted cautiously.
+
+# How do I test equality of network ROC curves?
+
+The same ROC reparameterization applies to the network model:
+
+$$
+A_k=\frac{\lambda_{0k}}{\lambda_{1k}},\qquad
+\Delta_k=\frac{\beta_{1k}-\beta_{0k}}{\lambda_{1k}}.
+$$
+
+With `constrain = "roc"`, the two ROC parameters are common across tests, while test-specific location and distributional scale parameters may still differ. 
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+hoyernma_roc <- fitHoyerNMA(data = prostate2,
+                            TP = TP, FP = FP, FN = FN, TN = TN,
+                            study = study, 
+                            test = test, 
+                            threshold = threshold,
+                            smallest = list("4K" = 0.1, "PCA3" = 0.1, "PHI" = 0.1),
+                            largest = list("4K" = 25, "PCA3" = 85, "PHI" = 85),
+                            constrain = "roc", 
+                            testdirection="greater",
+                            dist = "loglogistic")
+
+anova(hoyernma_roc, hoyernma)
+plot(hoyernma_roc)
+```
+
+# How does the subgroup model differ from the network model?
+
+| Feature | `fitHoyerSubgroup()` | `fitHoyerNMA()` |
+|:--|:--|:--|
+| Unit sharing random effects | One study in one subgroup | Original study across test arms |
+| Study-level covariance | Common or subgroup-specific | Common |
+| Arm-level random effects | Not separately estimated | Independent effects for each study-test arm |
+| Fixed-effect ROC equality | `constrain = "roc"` | `constrain = "roc"` |
+| Equality of distributions | `constrain = "all"` | `constrain = "all"` |
+
+The subgroup model is useful for comparing tests or categories when the observations are treated as independent study-subgroup units. The network model is useful when multiple tests are reported within the same study.
+
+# What are the current model limitations?
+
+  -   The Hoyer models assume a specified parametric family for positive test measurements. 
+  -   The subgroup and network models estimate fixed-effect ROC curves evaluated at zero random effects, not population-averaged curves or prediction intervals. 
+  -   The Wald intervals and asymptotic likelihood-ratio tests may be unreliable near variance-component or correlation boundaries. 
+  -   The network model uses marginal threshold-specific tables and does not account for individual-level dependence between paired index tests beyond the shared study context.
+
+## References
+
+Hoyer, A., Hirt, S., Kuss, O. 
+(2018).
+Meta-analysis of full ROC curves using bivariate time-to-event models for interval-censored data.
+*Research Synthesis Methods*, 9(1), 62-72.
+
+Kawada, T. et al. 
+(2023).
+Diagnostic Accuracy of Liquid Biomarkers for Clinically Significant Prostate Cancer Detection: A Systematic Review and Diagnostic Meta-analysis of Multiple Thresholds.
+*European Urology Oncology*, 7, 649-662.
+
+Nyaga, V. N., Aerts, M., & Arbyn, M. 
+(2018). 
+ANOVA model for network meta-analysis of diagnostic test accuracy data. 
+*Statistical Methods in Medical Research*, 27(6), 1766-1784.
+
+Deeks, J. J., Bossuyt, P. M., Leeflang, M. M., & Takwoingi, Y.
+(editors) (2023).
+Cochrane Handbook for Systematic Reviews of Diagnostic Test Accuracy.
+Version 2.0 (updated July 2023).
+*Cochrane.*

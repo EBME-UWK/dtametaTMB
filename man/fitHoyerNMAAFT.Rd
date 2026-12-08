@@ -10,6 +10,7 @@ fitHoyerNMAAFT(
   conflevel = 0.95,
   eval_threshold,
   constrain = NULL,
+  tau_constrain = NULL,
   verbose = FALSE
 )
 }
@@ -77,6 +78,28 @@ distributional scale parameters to be common.
 }
 }}
 
+\item{tau_constrain}{Optional character vector specifying arm-level
+variance components to be fixed at zero.
+
+Allowed values are:
+\describe{
+\item{\code{NULL}}{
+Both arm-level variance components, \eqn{\tau_0^2} and
+\eqn{\tau_1^2}, are estimated. This is the default.
+}
+\item{\code{"tau0"}}{
+The arm-level variance \eqn{\tau_0^2}, is fixed at zero.
+}
+\item{\code{"tau1"}}{
+The arm-level variance \eqn{\tau_1^2}, is fixed at zero.
+}
+}
+
+Both arm-level variance components may be fixed at zero by specifying
+\code{tau_constrain = c("tau0", "tau1")}. In that case, all
+residual heterogeneity among study-test arms is removed, while the
+shared study-level variance-covariance structure remains.}
+
 \item{verbose}{Whether TMB optimization output
 should be printed. Defaults to \code{FALSE}.}
 }
@@ -95,7 +118,9 @@ inheriting from \code{"HoyerAFT"} and
 specificity estimates at the selected thresholds}
 \item{tests}{Diagnostic test labels}
 \item{constrain}{Selected constraint on the
-test-specific fixed-effect parameters.}
+test-specific fixed-effect parameters}
+\item{tau_constrain}{Arm-level variance components fixed at
+zero}
 }
 }
 \description{
@@ -146,7 +171,7 @@ The resulting model estimates:
 \item Two arm-level standard deviations
 }
 
-The number of estimated fixed parameters for
+With no constraints, the number of estimated fixed parameters for
 \eqn{K} diagnostic tests is
 
 \deqn{4K + 5.}

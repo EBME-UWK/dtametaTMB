@@ -95,6 +95,27 @@
 #' distributional scale parameters to be common.
 #' }
 #' }
+#' @param tau_constrain Optional character vector specifying arm-level
+#'   variance components to be fixed at zero.
+#'
+#'   Allowed values are:
+#'   \describe{
+#'     \item{\code{NULL}}{
+#'       Both arm-level variance components, \eqn{\tau_0^2} and
+#'       \eqn{\tau_1^2}, are estimated. This is the default.
+#'     }
+#'     \item{\code{"tau0"}}{
+#'       The arm-level variance \eqn{\tau_0^2}, is fixed at zero.
+#'     }
+#'     \item{\code{"tau1"}}{
+#'       The arm-level variance \eqn{\tau_1^2}, is fixed at zero.
+#'     }
+#'   }
+#'
+#'   Both arm-level variance components may be fixed at zero by specifying
+#'   \code{tau_constrain = c("tau0", "tau1")}. In that case, all
+#'   residual heterogeneity among study-test arms is removed, while the
+#'   shared study-level variance-covariance structure remains.
 #'
 #' @param verbose Whether TMB optimization output should
 #' be printed. Defaults to \code{FALSE}.
@@ -172,18 +193,10 @@
 #'
 #' The model uses common study-level and arm-level
 #' variance parameters across diagnostic tests.
-#' Test-specific location and distributional scale
-#' parameters remain unrestricted.
-#'
-#' Study-level and arm-level random effects are integrated
-#' out using the Laplace approximation implemented in TMB.
-#'
-#' The likelihood factorizes across independent studies,
-#' while accounting for the dependence between test arms
-#' within each study.
-#'
-#' Missing values are removed during data restructuring.
-#' A message identifies the affected studies.
+#' Test-specific location and distributional scale parameters 
+#' are unrestricted by default. They can be constrained to produce identical 
+#' fixed-effect ROC curves \code{(constrain = "roc")} or 
+#' identical underlying distributions \code{(constrain = "all")}.
 #' 
 #' @examples
 #' \dontrun{
@@ -215,6 +228,9 @@
 #' \item{sensspec}{Test-specific sensitivity and
 #' specificity estimates at the selected thresholds}
 #' \item{tests}{Diagnostic test labels}
+#' \item{constrain}{Selected constraint on the
+#' test-specific fixed-effect parameters.}
+#' \item{tau_constrain}{Arm-level variance components fixed at zero}
 #' }
 #'
 #' @references
@@ -244,6 +260,7 @@ fitHoyerNMA <- function(data,
                         conflevel=0.95,
                         dist="loglogistic",
                         constrain=NULL,
+                        tau_constrain=NULL,
                         verbose=FALSE,
                         ...){
   
@@ -287,29 +304,29 @@ fitHoyerNMA <- function(data,
   for (arg in names(args)) {
     x <- args[[arg]]
     if (!is.list(x) || is.null(names(x)) || anyDuplicated(names(x)) || !setequal(names(x), test)) {
-      stop(sprintf("'%s' must be a named list matching subgroup levels.", arg))}
+      stop(sprintf("'%s' must be a named list matching test levels.", arg))}
     
     if (any(!vapply(x, function(z) { is.numeric(z) && length(z) >= 1L && all(is.finite(z)) && all(z > 0)}, logical(1)))) {
       stop(sprintf("'%s' must contain positive finite numeric values.", arg ))}
   }
   
-  # Reorder lists to match subgroup levels
+  # Reorder lists to match test levels
   smallest <- smallest[test]
   largest <- largest[test]
   eval_threshold <- eval_threshold[test]
-  # Smallest and largest must be scalar per subgroup
+  # Smallest and largest must be scalar per test
   if (any(lengths(smallest) != 1L) || any(lengths(largest) != 1L)) {
-    stop("'smallest' and 'largest' must contain one value per subgroup.")
+    stop("'smallest' and 'largest' must contain one value per test.")
   }
   
   # Check bounds
   for (g in test) {
     if (smallest[[g]] >= largest[[g]]) {
-      stop(sprintf("'smallest' must be smaller than 'largest' in subgroup '%s'.",g))
+      stop(sprintf("'smallest' must be smaller than 'largest' in test '%s'.",g))
     }
     if (any(eval_threshold[[g]] < smallest[[g]] |
             eval_threshold[[g]] > largest[[g]])) {
-      stop(sprintf("'eval_threshold' is outside the bounds in subgroup '%s'.",g))}
+      stop(sprintf("'eval_threshold' is outside the bounds in test '%s'.",g))}
   }
   
   ##
@@ -346,6 +363,7 @@ fitHoyerNMA <- function(data,
                         eval_threshold=eval_threshold,
                         conflevel=conflevel,
                         constrain=constrain,
+                        tau_constrain=tau_constrain,
                         verbose=verbose)
   
   return(fit)
@@ -432,6 +450,28 @@ fitHoyerNMA <- function(data,
 #' }
 #' }
 #'
+#' @param tau_constrain Optional character vector specifying arm-level
+#'   variance components to be fixed at zero.
+#'
+#'   Allowed values are:
+#'   \describe{
+#'     \item{\code{NULL}}{
+#'       Both arm-level variance components, \eqn{\tau_0^2} and
+#'       \eqn{\tau_1^2}, are estimated. This is the default.
+#'     }
+#'     \item{\code{"tau0"}}{
+#'       The arm-level variance \eqn{\tau_0^2}, is fixed at zero.
+#'     }
+#'     \item{\code{"tau1"}}{
+#'       The arm-level variance \eqn{\tau_1^2}, is fixed at zero.
+#'     }
+#'   }
+#'
+#'   Both arm-level variance components may be fixed at zero by specifying
+#'   \code{tau_constrain = c("tau0", "tau1")}. In that case, all
+#'   residual heterogeneity among study-test arms is removed, while the
+#'   shared study-level variance-covariance structure remains.
+#'
 #' @param verbose Whether TMB optimization output
 #' should be printed. Defaults to \code{FALSE}.
 #'
@@ -469,7 +509,7 @@ fitHoyerNMA <- function(data,
 #' \item Two arm-level standard deviations
 #' }
 #'
-#' The number of estimated fixed parameters for
+#' With no constraints, the number of estimated fixed parameters for
 #' \eqn{K} diagnostic tests is
 #'
 #' \deqn{4K + 5.}
@@ -505,8 +545,10 @@ fitHoyerNMA <- function(data,
 #' specificity estimates at the selected thresholds}
 #' \item{tests}{Diagnostic test labels}
 #' \item{constrain}{Selected constraint on the
-#' test-specific fixed-effect parameters.}
-#' }
+#' test-specific fixed-effect parameters}
+#' \item{tau_constrain}{Arm-level variance components fixed at
+#'   zero}
+#'   }
 #'
 #' @references
 #' Hoyer, A., Hirt, S., Kuss, O. (2018).
@@ -530,6 +572,7 @@ fitHoyerNMAAFT <- function(data,
                            conflevel=0.95, 
                            eval_threshold, 
                            constrain=NULL,
+                           tau_constrain=NULL,
                            verbose=FALSE) {
   allowed_constraints <- c("roc","all")
   if (!is.null(constrain)) {
@@ -540,6 +583,34 @@ fitHoyerNMAAFT <- function(data,
         "'constrain' must be one of: ",
         paste(shQuote(allowed_constraints), collapse = ", "),
         " or NULL."
+      )
+    }
+  }
+  allowed_tau_constraints <- c(
+    "tau0",
+    "tau1"
+  )
+  if (length(tau_constrain) == 0L) {
+    tau_constrain <- NULL
+  }
+  if (!is.null(tau_constrain)) {
+    if (!is.character(tau_constrain)) {
+      stop("'tau_constrain' must be a character vector or NULL."
+      )
+    }
+    
+    tau_constrain <- unique(tau_constrain)
+    
+    invalid_tau_constraints <- setdiff(
+      tau_constrain,
+      allowed_tau_constraints
+    )
+    
+    if (length(invalid_tau_constraints) > 0L) {
+      stop(
+        "Unknown arm-level variance constraint(s): ",
+        paste(invalid_tau_constraints, collapse = ", "),
+        ". Allowed values are 'tau1' and 'tau0'."
       )
     }
   }
@@ -577,7 +648,7 @@ fitHoyerNMAAFT <- function(data,
   
   study_factor <- factor(datar$study)
   test_factor  <- factor(datar$test,levels = test)
-  if (anyNA(test_factor)) {stop("Subgroup labels do not match initialization.")}
+  if (anyNA(test_factor)) {stop("Test labels do not match initialization.")}
   study_arm <- factor(paste0(study_factor,"//",test_factor))
   narm      <- nlevels(study_arm)
   
@@ -636,6 +707,17 @@ fitHoyerNMAAFT <- function(data,
     }
   }
   
+  if (!is.null(tau_constrain)) {
+    if ("tau0" %in% tau_constrain) {
+      parameters$log_tau0 <- log(.Machine$double.eps)
+      map$log_tau0        <- factor(NA)
+    }
+    if ("tau1" %in% tau_constrain) {
+      parameters$log_tau1 <- log(.Machine$double.eps)
+      map$log_tau1        <- factor(NA)
+    }
+  }
+  
   dat2$model <- "HoyerNMA"
   
   # TMB objective
@@ -690,7 +772,8 @@ fitHoyerNMAAFT <- function(data,
     distcode     = dat2$dist,
     sensspec     = sesp,
     tests        = test,
-    constrain    = constrain
+    constrain    = constrain,
+    tau_constrain=tau_constrain
   )
   
   # Assign class
@@ -704,7 +787,7 @@ fitHoyerNMAAFT <- function(data,
 #' @noRd
 rename_hoyernma_rows <- function(ss, lsub) {
   rn <- rownames(ss)
-  params <- c("beta0", "beta1","lambda0", "lambda1")
+  params <- c("beta0", "beta1","lambda0", "lambda1","log_ratio","delta")
   for (p in params) {
     i <- which(rn == p)
     rn[i] <- paste0(p, "_", lsub)
@@ -791,7 +874,7 @@ print.HoyerNMAAFT <- function(x, ...) {
 #' \itemize{
 #'   \item \code{sdreport2}: Parameter estimates with standard errors as returned from TMB reported parameters.
 #'   \item \code{sensspec}: Estimated sensitivity and specificity with confidence intervals at the specified thresholds.
-#'   \item \code{test}: Test names.
+#'   \item \code{tests}: Test names.
 #' }
 #'
 #' @seealso \code{\link{fitHoyerNMA}} \code{\link{fitHoyerNMAAFT}}
@@ -940,18 +1023,18 @@ summary.HoyerNMAAFT <- function(object, ...) {
 #' The following elements are shown:
 #' \itemize{
 #' \item Study-level sensitivity and specificity estimates
-#' stratified by subgroup.
+#' stratified by test.
 #' \item Symbols representing observed operating points,
 #' with dimensions determined by the selected sizing method.
 #' \item Dashed lines connecting observed operating points
 #' across thresholds within each study.
 #' \item Test-specific summary ROC curves derived
 #' from the fitted AFT model.
-#' \item A legend identifying the subgroups.
+#' \item A legend identifying the tests.
 #' }
 #'
 #' The summary ROC curves are constructed from the
-#' subgroup-specific location and scale parameters
+#' test-specific location and scale parameters
 #' of the fitted model.
 #'
 #' Three parametric distributions are supported:

@@ -12,9 +12,12 @@ using Template Model Builder (TMB).
 \details{
 Implemented methods
 \itemize{
-\item Reitsma model
+\item Reitsma bivariate random-effects model
 \item Rutter-Gatsonis HSROC model
-\item Hoyer multiple-threshold model
+\item Nyaga arm-based network meta-analysis
+\item HSROC network meta-analysis
+\item Hoyer multiple-threshold models
+\item Hoyer subgroup and network extensions
 \item Latent class analysis for studies with an imperfect reference standard
 }
 
@@ -24,9 +27,13 @@ Main workflow
 \item fitReitsmaTMB() -> print() -> summary() -> plot() -> forest()
 \item fitReitsmaSubgroup() -> print() -> summary() -> plot() -> forest()
 \item fitReitsmaSubgroupTMB() -> print() -> summary() -> plot() -> forest()
+\item fitNyaga() -> print() -> summary() -> plot() -> forest()
 \item fitRutterGatsonis() -> print() -> summary() -> plot() -> forest()
 \item fitRutterGatsonisSubgroup() -> print() -> summary() -> plot() -> forest()
+\item fitHSROCnet -> print() -> summary() -> plot() -> forest()
 \item fitHoyer() -> print() -> summary() -> plot() -> forest()
+\item fitHoyerSubgroup() -> print() -> summary() -> plot() -> forest()
+\item fitHoyerNMA() -> print() -> summary() -> plot() -> forest()
 \item fitReitsmaLCA() -> print() -> summary() -> plot() -> forest()
 \item fitReitsmaSubgroupLCA() -> print() -> summary() -> plot() -> forest()
 \item fitRutterGatsonisLCA() -> print() -> summary() -> plot() -> forest()
@@ -40,7 +47,9 @@ Included datasets
 \item diabetes
 \item dementia
 \item FENO
+\item HPV
 \item pap
+\item prostate
 \item RF
 \item schuetz
 \item tub

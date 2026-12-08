@@ -157,18 +157,18 @@ test-specific symbols and colours.
 The following elements are shown:
 \itemize{
 \item Study-level sensitivity and specificity estimates
-stratified by subgroup.
+stratified by test.
 \item Symbols representing observed operating points,
 with dimensions determined by the selected sizing method.
 \item Dashed lines connecting observed operating points
 across thresholds within each study.
 \item Test-specific summary ROC curves derived
 from the fitted AFT model.
-\item A legend identifying the subgroups.
+\item A legend identifying the tests.
 }
 
 The summary ROC curves are constructed from the
-subgroup-specific location and scale parameters
+test-specific location and scale parameters
 of the fitted model.
 
 Three parametric distributions are supported:

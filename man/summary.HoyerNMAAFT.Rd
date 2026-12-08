@@ -18,7 +18,7 @@ from the fitted model.
 \itemize{
 \item \code{sdreport2}: Parameter estimates with standard errors as returned from TMB reported parameters.
 \item \code{sensspec}: Estimated sensitivity and specificity with confidence intervals at the specified thresholds.
-\item \code{test}: Test names.
+\item \code{tests}: Test names.
 }
 }
 \description{

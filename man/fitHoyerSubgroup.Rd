@@ -193,7 +193,8 @@ Under \code{variances = "common"}, the random-effect
 standard deviations and correlation are constrained
 to be equal across subgroups.
 
-When \code{variances = "unequal"}, the likelihood
+When \code{variances = "unequal"} and \code{constrain=NULL},
+the likelihood
 factorizes across subgroups, provided that each study
 belongs to exactly one subgroup.
 The resulting model is equivalent to fitting separate
