@@ -2,9 +2,9 @@
 title: "Meta- and Network Meta-Analysis with Multiple Thresholds"
 subtitle: "Hoyer Bivariate Time-to-Event Models"
 format: 
-#  html:
-#   toc: TRUE
-   pdf
+  html:
+   toc: TRUE
+#   pdf
 vignette: >
   %\VignetteIndexEntry{Meta- and Network Meta-Analysis with Multiple Thresholds}
   %\VignetteEncoding{UTF-8}
@@ -306,7 +306,7 @@ The option `variances = "common"` uses one bivariate covariance matrix across su
 
 ## The prostate cancer biomarker dataset
 
-The `prostate` dataset contains threshold-specific diagnostic accuracy results for 4K, PCA3 and PHI. The variable `consistent` marks the rows retained for the illustrative analysis after checking the cumulative counts.
+The `prostate` dataset contains threshold-specific diagnostic accuracy results for 4K, PCA3 and PHI. The variable `consistent` marks the rows used in the analysis after checking the cumulative counts.
 
 ```{r}
 #| echo: TRUE
@@ -351,7 +351,7 @@ Let $z_{jg}=(\log y-\beta_{jg})/\lambda_{jg}$. Then eliminating $y$ gives
 
 $$z_{1g}=A_gz_{0g}-\Delta_g.$$
 
-Therefore, `constrain = "roc"` imposes a common fixed-effect ROC curve by mapping `log_ratio = log(A)` and `delta = Delta` to common values across subgroups. The option `constrain = "all"` additionally makes all four underlying distributional parameters common, imposing $4(G-1)$ restrictions. With `constrain = NULL` (the default), they are unrestricted.
+Therefore, `constrain = "roc"` imposes a common fixed-effect ROC curve by mapping `log_ratio = log(A)` and `delta = Delta` to common values across subgroups. The option `constrain = "all"` additionally makes all four underlying distributional parameters common. With `constrain = NULL` (the default), they are unrestricted.
 
 These constraints are independent of the `variances` option. Equal fixed-effect ROC curves do not imply equal distributions of study-specific ROC curves or equal marginal ROC curves after random-effect integration.
 
@@ -406,9 +406,9 @@ The arm-level effects are independent of one another and of the shared study eff
 For a future study-test arm, the total latent location variances are
 
 $$
-\operatorname{Var}(u_{0i}+\delta_{0ik})=\sigma_0^2+\tau_0^2,
+\mathbb{V}(u_{0i}+\delta_{0ik})=\sigma_0^2+\tau_0^2,
 \qquad
-\operatorname{Var}(u_{1i}+\delta_{1ik})=\sigma_1^2+\tau_1^2.
+\mathbb{V}(u_{1i}+\delta_{1ik})=\sigma_1^2+\tau_1^2.
 $$
 
 The within-arm covariance is $\rho\sigma_0\sigma_1$, and the resulting total correlation is
