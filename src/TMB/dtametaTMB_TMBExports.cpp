@@ -4,6 +4,7 @@
 #include <TMB.hpp>
 #include "Hoyer.hpp"
 #include "HoyerNMA.hpp"
+#include "HoyerRP.hpp"
 #include "HoyerSubgroup.hpp"
 #include "HSROCnet.hpp"
 #include "Nyaga.hpp"
@@ -23,6 +24,8 @@ Type objective_function<Type>::operator() () {
     return Hoyer(this);
   } else if(model == "HoyerNMA") {
     return HoyerNMA(this);
+  } else if(model == "HoyerRP") {
+    return HoyerRP(this);
   } else if(model == "HoyerSubgroup") {
     return HoyerSubgroup(this);
   } else if(model == "HSROCnet") {

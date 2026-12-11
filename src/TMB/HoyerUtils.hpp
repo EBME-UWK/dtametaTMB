@@ -85,4 +85,85 @@ Type logit_survival(Type t,
     }
 }
 
+/* ===== Royston-Parmar restricted cubic spline, log-odds scale ===== */
+
+template<class Type>
+Type pos3(Type x) { 
+     return CppAD::CondExpGt(x, Type(0), x * x * x, Type(0)); 
+}
+
+template<class Type>
+Type pos2(Type x) { 
+     return CppAD::CondExpGt(x, Type(0), x * x, Type(0)); 
+}
+
+template<class Type>
+Type rp_logitF(Type z, 
+               Type u,
+               Type alpha, 
+               Type delta,
+               vector<Type> gamma, 
+               vector<Type> knots) {
+    Type out  = alpha + delta * z + u;
+    int K     = knots.size();
+    Type kmin = knots(0);
+    Type kmax = knots(K - 1);
+    Type rng  = kmax - kmin;
+    for (int m = 0; m < gamma.size(); m++) {
+        Type k = knots(m + 1);
+        Type l = (kmax - k) / rng;
+        Type v = pos3(z - k) - l * pos3(z - kmin) - (Type(1) - l) * pos3(z - kmax);
+        out   += gamma(m) * v / (rng * rng);  
+    }
+    return out;
+}
+
+template<class Type>
+Type rp_dlogitF(Type z, 
+                Type delta,
+                vector<Type> gamma, 
+                vector<Type> knots) {
+    Type out  = delta;
+    int K     = knots.size();
+    Type kmin = knots(0);
+    Type kmax = knots(K - 1);
+    Type rng  = kmax - kmin;
+    for (int m = 0; m < gamma.size(); m++) {
+        Type k = knots(m + 1);
+        Type l = (kmax - k) / rng;
+        Type dv = Type(3) * (pos2(z - k) - l * pos2(z - kmin) - (Type(1) - l) * pos2(z - kmax));
+        out   += gamma(m) * dv / (rng * rng);
+    }
+    return out;
+}
+
+template<class Type>
+Type rp_logS(Type t, 
+             Type u, 
+             Type alpha,
+             Type delta,
+             vector<Type> gamma, 
+             vector<Type> knots) {
+    t = safe_time(t);
+    Type lf = rp_logitF(log(t), u, alpha, delta, gamma, knots);
+    return -logspace_add(Type(0), lf);          
+}
+
+template<class Type>
+Type mono_penalty(Type delta,
+                  vector<Type> gamma, 
+                  vector<Type> knots, 
+                  int ng) {
+    Type kmin = knots(0);
+    Type kmax = knots(knots.size() - 1);
+    Type pen = 0;
+    for (int g = 0; g < ng; g++) {
+        Type z = kmin + (kmax - kmin) * Type(g) / Type(ng - 1);
+        Type d = rp_dlogitF(z, delta, gamma, knots);
+        Type neg = CppAD::CondExpLt(d, Type(0), -d, Type(0));
+        pen += neg * neg;
+    }
+    return pen;
+}
+
 #endif

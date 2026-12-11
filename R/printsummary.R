@@ -32,7 +32,8 @@ print.summary.DTAmodel <- function(x,
     summary.Nyaga = "Summary: Nyaga NMA Model",
     summary.HSROCnet = "Summary: HSROC NMA Model",
     summary.HoyerSubgroupAFT = "Summary: Hoyer Subgroup Model",
-    summary.HoyerNMAAFT = "Summary: Hoyer NMA Model"
+    summary.HoyerNMAAFT = "Summary: Hoyer NMA Model",
+    summary.HoyerRPAFT = "Summary: Hoyer Royston-Parmar Model"
   )
   
   titles <- c(
@@ -147,3 +148,19 @@ print.summary.RutterGatsonisSubgroupLCA <- print.summary.DTAmodel
 #' @rdname print.summary.DTAmodel
 #' @export
 print.summary.Nyaga <- print.summary.DTAmodel
+
+#' @rdname print.summary.DTAmodel
+#' @export
+print.summary.HSROCnet <- print.summary.DTAmodel
+
+#' @rdname print.summary.DTAmodel
+#' @export
+print.summary.HoyerNMA <- print.summary.DTAmodel
+
+#' @rdname print.summary.DTAmodel
+#' @export
+print.summary.HoyerSubgroup <- print.summary.DTAmodel
+
+#' @rdname print.summary.DTAmodel
+#' @export
+print.summary.HoyerRPAFT <- print.summary.DTAmodel

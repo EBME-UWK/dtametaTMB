@@ -15,6 +15,10 @@
 \alias{print.summary.RutterGatsonisSubgroup}
 \alias{print.summary.RutterGatsonisSubgroupLCA}
 \alias{print.summary.Nyaga}
+\alias{print.summary.HSROCnet}
+\alias{print.summary.HoyerNMA}
+\alias{print.summary.HoyerSubgroup}
+\alias{print.summary.HoyerRPAFT}
 \title{Print a Diagnostic Test Accuracy Model Summary}
 \usage{
 \method{print}{summary.DTAmodel}(x, digits = max(8L, getOption("digits") - 8L), ...)
@@ -44,6 +48,14 @@
 \method{print}{summary.RutterGatsonisSubgroupLCA}(x, digits = max(8L, getOption("digits") - 8L), ...)
 
 \method{print}{summary.Nyaga}(x, digits = max(8L, getOption("digits") - 8L), ...)
+
+\method{print}{summary.HSROCnet}(x, digits = max(8L, getOption("digits") - 8L), ...)
+
+\method{print}{summary.HoyerNMA}(x, digits = max(8L, getOption("digits") - 8L), ...)
+
+\method{print}{summary.HoyerSubgroup}(x, digits = max(8L, getOption("digits") - 8L), ...)
+
+\method{print}{summary.HoyerRPAFT}(x, digits = max(8L, getOption("digits") - 8L), ...)
 }
 \arguments{
 \item{x}{A summary object inheriting from
