@@ -5,6 +5,8 @@
 #include "Hoyer.hpp"
 #include "HoyerNMA.hpp"
 #include "HoyerRP.hpp"
+#include "HoyerRPNMA.hpp"
+#include "HoyerRPSubgroup.hpp"
 #include "HoyerSubgroup.hpp"
 #include "HSROCnet.hpp"
 #include "Nyaga.hpp"
@@ -26,6 +28,10 @@ Type objective_function<Type>::operator() () {
     return HoyerNMA(this);
   } else if(model == "HoyerRP") {
     return HoyerRP(this);
+  } else if(model == "HoyerRPNMA") {
+    return HoyerRPNMA(this);
+  } else if(model == "HoyerRPSubgroup") {
+    return HoyerRPSubgroup(this);
   } else if(model == "HoyerSubgroup") {
     return HoyerSubgroup(this);
   } else if(model == "HSROCnet") {

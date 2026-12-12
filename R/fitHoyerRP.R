@@ -1,4 +1,4 @@
-#' Fit a Threshold-Based Bivariate Royston-Parmar Model (HoyerRP)
+#' Fit a Threshold-Based Bivariate Royston-Parmar Model (Hoyer)
 #'
 #' Fits a flexible bivariate Royston-Parmar proportional-odds model
 #' for diagnostic test accuracy (DTA) meta-analysis using
@@ -413,6 +413,10 @@ fitHoyerRPAFT <- function(data,
                        obj$fn,
                        obj$gr)
   
+  fit <- stats::nlminb(fit$par,
+                       obj$fn,
+                       obj$gr)
+  
   # Convergence warning.
   if (fit$convergence != 0) {
     warning(
@@ -470,17 +474,11 @@ fitHoyerRPAFT <- function(data,
 #' @noRd
 #' @importFrom stats quantile
 make_knots <- function(x, n_internal = 1) {
+  if (!is.numeric(n_internal) || length(n_internal) != 1L || !is.finite(n_internal) || n_internal < 0 || n_internal != floor(n_internal)) {
+    stop("'n_internal' must be a non-negative integer.")
+  }
   x <- log(x[is.finite(x) & x > 0])
-  probs <- switch(
-    as.character(n_internal),
-    "0" = numeric(0),
-    "1" = 0.50,
-    "2" = c(0.33, 0.67),
-    "3" = c(0.25, 0.50, 0.75),
-    "4" = c(0.20, 0.40, 0.60, 0.80),
-    "5" = c(0.17, 0.33, 0.50, 0.67, 0.83),
-    stop("Unsupported number of interior knots.")
-  )
+  probs <- if(n_internal==0L){numeric(0)} else {seq_len(n_internal)/(n_internal+1)}
   boundary_knots <- range(x)
   interior_knots <- if (length(probs) > 0) { as.numeric(stats::quantile(x, probs = probs)) } else { numeric(0) }
   knots <- c(boundary_knots[1], interior_knots, boundary_knots[2])

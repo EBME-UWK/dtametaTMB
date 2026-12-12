@@ -75,7 +75,20 @@
 #' distribution for the AFT model. One of \code{"weibull"},
 #' \code{"lognormal"}, or \code{"loglogistic"} (default).
 #' 
-#' @param constrain Optional character string specifying
+#' @param constrain Optional character string specifying constraints
+#' on the shared study-level covariance structure:
+#' \describe{
+#' \item{\code{NULL}}{All covariance parameters are estimated. Default.}
+#' \item{"rho"}{The study-level correlation is fixed at zero.}
+#' \item{"su0"}{The non-diseased study-level standard deviation
+#' is constrained to approximately zero, with zero correlation.}
+#' \item{"su1"}{The diseased study-level standard deviation
+#' is constrained to approximately zero, with zero correlation.}
+#' \item{"all"}{Both study-level standard deviations are constrained
+#' to approximately zero, with zero correlation.}
+#' }
+#' 
+#' @param roc_constrain Optional character string specifying
 #' constraints on the test-specific fixed-effect
 #' distributional parameters:
 #' \describe{
@@ -195,8 +208,8 @@
 #' variance parameters across diagnostic tests.
 #' Test-specific location and distributional scale parameters 
 #' are unrestricted by default. They can be constrained to produce identical 
-#' fixed-effect ROC curves \code{(constrain = "roc")} or 
-#' identical underlying distributions \code{(constrain = "all")}.
+#' fixed-effect ROC curves \code{(roc_constrain = "roc")} or 
+#' identical underlying distributions \code{(roc_constrain = "all")}.
 #' 
 #' @examples
 #' \dontrun{
@@ -228,7 +241,8 @@
 #' \item{sensspec}{Test-specific sensitivity and
 #' specificity estimates at the selected thresholds}
 #' \item{tests}{Diagnostic test labels}
-#' \item{constrain}{Selected constraint on the
+#' \item{constrain}{Selected study-level covariance constraint.}
+#' \item{roc_constrain}{Selected constraint on the
 #' test-specific fixed-effect parameters.}
 #' \item{tau_constrain}{Arm-level variance components fixed at zero}
 #' }
@@ -260,6 +274,7 @@ fitHoyerNMA <- function(data,
                         conflevel=0.95,
                         dist="loglogistic",
                         constrain=NULL,
+                        roc_constrain=NULL,
                         tau_constrain=NULL,
                         verbose=FALSE,
                         ...){
@@ -363,6 +378,7 @@ fitHoyerNMA <- function(data,
                         eval_threshold=eval_threshold,
                         conflevel=conflevel,
                         constrain=constrain,
+                        roc_constrain=roc_constrain,
                         tau_constrain=tau_constrain,
                         verbose=verbose)
   
@@ -429,7 +445,20 @@ fitHoyerNMA <- function(data,
 #' positive numeric evaluation thresholds for each test.
 #' List names must match the test labels in \code{init}.
 #'
-#' @param constrain Optional character string specifying
+#' @param constrain Optional character string specifying constraints
+#' on the shared study-level covariance structure:
+#' \describe{
+#' \item{\code{NULL}}{All covariance parameters are estimated. Default.}
+#' \item{"rho"}{The study-level correlation is fixed at zero.}
+#' \item{"su0"}{The non-diseased study-level standard deviation
+#' is constrained to approximately zero, with zero correlation.}
+#' \item{"su1"}{The diseased study-level standard deviation
+#' is constrained to approximately zero, with zero correlation.}
+#' \item{"all"}{Both study-level standard deviations are constrained
+#' to approximately zero, with zero correlation.}
+#' }
+#'
+#' @param roc_constrain Optional character string specifying
 #' constraints on the test-specific fixed-effect
 #' distributional parameters:
 #' \describe{
@@ -439,8 +468,8 @@ fitHoyerNMA <- function(data,
 #' }
 #' \item{"roc"}{
 #' Constrains the ROC parameters
-#' \eqn{\log(\lambda_{0g}/\lambda_{1g})} and
-#' \eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+#' \eqn{\log(\lambda_{0k}/\lambda_{1k})} and
+#' \eqn{(\beta_{1k}-\beta_{0k})/\lambda_{1k}}
 #' to be common across tests, resulting in
 #' identical fixed-effect ROC curves.
 #' }
@@ -544,7 +573,8 @@ fitHoyerNMA <- function(data,
 #' \item{sensspec}{Test-specific sensitivity and
 #' specificity estimates at the selected thresholds}
 #' \item{tests}{Diagnostic test labels}
-#' \item{constrain}{Selected constraint on the
+#' \item{constrain}{Selected study-level covariance constraint.}
+#' \item{roc_constrain}{Selected constraint on the
 #' test-specific fixed-effect parameters}
 #' \item{tau_constrain}{Arm-level variance components fixed at
 #'   zero}
@@ -572,16 +602,18 @@ fitHoyerNMAAFT <- function(data,
                            conflevel=0.95, 
                            eval_threshold, 
                            constrain=NULL,
+                           roc_constrain=NULL,
                            tau_constrain=NULL,
                            verbose=FALSE) {
-  allowed_constraints <- c("roc","all")
-  if (!is.null(constrain)) {
-    if (!is.character(constrain) ||
-        length(constrain) != 1 ||
-        !constrain %in% allowed_constraints) {
+  allowed_roc_constraints <- c("roc", "all")
+    if (!is.null(roc_constrain)) {
+    if (!is.character(roc_constrain) ||
+        length(roc_constrain) != 1L ||
+        is.na(roc_constrain) ||
+        !roc_constrain %in% allowed_roc_constraints) {
       stop(
-        "'constrain' must be one of: ",
-        paste(shQuote(allowed_constraints), collapse = ", "),
+        "'roc_constrain' must be one of: ",
+        paste(shQuote(allowed_roc_constraints), collapse = ", "),
         " or NULL."
       )
     }
@@ -611,6 +643,26 @@ fitHoyerNMAAFT <- function(data,
         "Unknown arm-level variance constraint(s): ",
         paste(invalid_tau_constraints, collapse = ", "),
         ". Allowed values are 'tau1' and 'tau0'."
+      )
+    }
+  }
+  ##
+  allowed_constraints <- c(
+    "rho",
+    "su0",
+    "su1",
+    "all"
+  )
+  
+  if (!is.null(constrain)) {
+    if (!is.character(constrain) ||
+        length(constrain) != 1L ||
+        is.na(constrain) ||
+        !constrain %in% allowed_constraints) {
+      stop(
+        "'constrain' must be one of: ",
+        paste(shQuote(allowed_constraints), collapse = ", "),
+        " or NULL."
       )
     }
   }
@@ -694,12 +746,12 @@ fitHoyerNMAAFT <- function(data,
   )
   
   map <- list()
-  if(!is.null(constrain)){
-    if (constrain == "roc") {
+  if(!is.null(roc_constrain)){
+    if (roc_constrain == "roc") {
       map$log_ratio <- factor(rep(1, ntest))
       map$delta     <- factor(rep(1, ntest))
     }
-    if (constrain == "all"){
+    if (roc_constrain == "all"){
       map$beta0       <- factor(rep(1, ntest))
       map$log_lambda1 <- factor(rep(1, ntest))
       map$log_ratio   <- factor(rep(1, ntest))
@@ -718,6 +770,33 @@ fitHoyerNMAAFT <- function(data,
     }
   }
   
+  if (!is.null(constrain)) {
+    if (constrain == "rho") {
+      parameters$rho_trans <- 0
+      map$rho_trans <- factor(NA)
+    }
+    if (constrain == "su0") {
+      parameters$log_su0   <- log(.Machine$double.eps)
+      parameters$rho_trans <- 0
+      map$log_su0   <- factor(NA)
+      map$rho_trans <- factor(NA)
+    }
+    if (constrain == "su1") {
+      parameters$log_su1   <- log(.Machine$double.eps)
+      parameters$rho_trans <- 0
+      map$log_su1 <- factor(NA)
+      map$rho_trans <- factor(NA)
+    }
+    if (constrain == "all") {
+      parameters$log_su0   <- log(.Machine$double.eps)
+      parameters$log_su1   <- log(.Machine$double.eps)
+      parameters$rho_trans <- 0
+      map$log_su0   <- factor(NA)
+      map$log_su1   <- factor(NA)
+      map$rho_trans <- factor(NA)
+    }
+  }
+  
   dat2$model <- "HoyerNMA"
   
   # TMB objective
@@ -732,6 +811,9 @@ fitHoyerNMAAFT <- function(data,
                        obj$fn,
                        obj$gr)
   
+  fit <- stats::nlminb(fit$par,
+                       obj$fn,
+                       obj$gr)
   # Convergence warning.
   if (fit$convergence != 0) {
     warning(
@@ -773,7 +855,8 @@ fitHoyerNMAAFT <- function(data,
     sensspec     = sesp,
     tests        = test,
     constrain    = constrain,
-    tau_constrain=tau_constrain
+    roc_constrain= roc_constrain,
+    tau_constrain= tau_constrain
   )
   
   # Assign class

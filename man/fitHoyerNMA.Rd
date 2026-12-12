@@ -20,6 +20,7 @@ fitHoyerNMA(
   conflevel = 0.95,
   dist = "loglogistic",
   constrain = NULL,
+  roc_constrain = NULL,
   tau_constrain = NULL,
   verbose = FALSE,
   ...
@@ -80,7 +81,20 @@ Defaults to \code{0.95}.}
 distribution for the AFT model. One of \code{"weibull"},
 \code{"lognormal"}, or \code{"loglogistic"} (default).}
 
-\item{constrain}{Optional character string specifying
+\item{constrain}{Optional character string specifying constraints
+on the shared study-level covariance structure:
+\describe{
+\item{\code{NULL}}{All covariance parameters are estimated. Default.}
+\item{"rho"}{The study-level correlation is fixed at zero.}
+\item{"su0"}{The non-diseased study-level standard deviation
+is constrained to approximately zero, with zero correlation.}
+\item{"su1"}{The diseased study-level standard deviation
+is constrained to approximately zero, with zero correlation.}
+\item{"all"}{Both study-level standard deviations are constrained
+to approximately zero, with zero correlation.}
+}}
+
+\item{roc_constrain}{Optional character string specifying
 constraints on the test-specific fixed-effect
 distributional parameters:
 \describe{
@@ -142,7 +156,8 @@ inheriting from \code{"HoyerAFT"} and
 \item{sensspec}{Test-specific sensitivity and
 specificity estimates at the selected thresholds}
 \item{tests}{Diagnostic test labels}
-\item{constrain}{Selected constraint on the
+\item{constrain}{Selected study-level covariance constraint.}
+\item{roc_constrain}{Selected constraint on the
 test-specific fixed-effect parameters.}
 \item{tau_constrain}{Arm-level variance components fixed at zero}
 }
@@ -243,8 +258,8 @@ The model uses common study-level and arm-level
 variance parameters across diagnostic tests.
 Test-specific location and distributional scale parameters
 are unrestricted by default. They can be constrained to produce identical
-fixed-effect ROC curves \code{(constrain = "roc")} or
-identical underlying distributions \code{(constrain = "all")}.
+fixed-effect ROC curves \code{(roc_constrain = "roc")} or
+identical underlying distributions \code{(roc_constrain = "all")}.
 }
 \examples{
 \dontrun{

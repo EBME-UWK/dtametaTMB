@@ -166,4 +166,17 @@ Type mono_penalty(Type delta,
     return pen;
 }
 
+/* ===== EXTRACT SUBGROUP/TEST VECTOR ===== */
+
+template<class Type>
+vector<Type> subgroup_vector(vector<Type> x,
+                             vector<int> offset,
+                             int g){
+    int start = offset(g);
+    int end = offset(g + 1);
+    vector<Type> out(end - start);
+    for (int m = start; m < end; m++) { out(m - start) = x(m); }
+    return out;
+}
+
 #endif

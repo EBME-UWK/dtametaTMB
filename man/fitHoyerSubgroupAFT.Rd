@@ -2,14 +2,14 @@
 % Please edit documentation in R/fitHoyerSubgroup.R
 \name{fitHoyerSubgroupAFT}
 \alias{fitHoyerSubgroupAFT}
-\title{Fit Threshold-Based Bivariate Time-to-Event Subgroup Model (HoyerAFT)}
+\title{Fit Threshold-Based Bivariate Time-to-Event Subgroup Model (HoyerSubgroupAFT)}
 \usage{
 fitHoyerSubgroupAFT(
   data,
   init,
   conflevel = 0.95,
   eval_threshold,
-  constrain = NULL,
+  roc_constrain = NULL,
   variances = c("common", "unequal"),
   verbose = FALSE
 )
@@ -60,7 +60,7 @@ The evaluation thresholds are used to calculate
 subgroup-specific sensitivity and specificity estimates
 and their confidence intervals.}
 
-\item{constrain}{Optional character string specifying
+\item{roc_constrain}{Optional character string specifying
 constraints on the subgroup-specific fixed-effect
 distributional parameters:
 \describe{
@@ -112,7 +112,7 @@ with subgroup-specific parameter names}
 \item{sensspec}{Subgroup-specific sensitivity and
 specificity estimates at the selected thresholds}
 \item{subgroups}{Subgroup labels}
-\item{constrain}{Selected constraint on the
+\item{roc_constrain}{Selected constraint on the
 subgroup-specific fixed-effect parameters.}
 \item{variances}{Selected variance-covariance structure}
 }
@@ -171,26 +171,8 @@ correlations to be equal across subgroups.
 Under \code{variances = "unequal"}, all covariance
 parameters are estimated separately.
 
-Under \code{constrain = "all"}, the location and
+Under \code{roc_constrain = "all"}, the location and
 distributional scale parameters are common across subgroups.
-}
-\examples{
-\dontrun{
-data("prostate")
-prostate2 <- prostate[prostate$consistent==1,]
-prostate2$study2 <- paste0(prostate2$study,"_",prostate2$test)
-fit <- fitHoyerSubgroup(data = prostate2,
-                        TP=TP,FP=FP,FN=FN,TN=TN,
-                        study=study2,
-                        subgroup=test,
-                        threshold=threshold,
-                        smallest = list("4K" = 0.1,"PCA3" = 0.1,"PHI" = 0.1),
-                        largest = list("4K" = 25,"PCA3" = 85,"PHI" = 85))
-
-fit
-summary(fit)
-}
-
 }
 \references{
 Hoyer, A., Hirt, S., Kuss, O. (2018).

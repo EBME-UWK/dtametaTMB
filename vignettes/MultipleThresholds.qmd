@@ -351,7 +351,7 @@ Let $z_{jg}=(\log y-\beta_{jg})/\lambda_{jg}$. Then eliminating $y$ gives
 
 $$z_{1g}=A_gz_{0g}-\Delta_g.$$
 
-Therefore, `constrain = "roc"` imposes a common fixed-effect ROC curve by mapping `log_ratio = log(A)` and `delta = Delta` to common values across subgroups. The option `constrain = "all"` additionally makes all four underlying distributional parameters common. With `constrain = NULL` (the default), they are unrestricted.
+Therefore, `roc_constrain = "roc"` imposes a common fixed-effect ROC curve by mapping `log_ratio = log(A)` and `delta = Delta` to common values across subgroups. The option `roc_constrain = "all"` additionally makes all four underlying distributional parameters common. With `constrain = NULL` (the default), they are unrestricted.
 
 These constraints are independent of the `variances` option. Equal fixed-effect ROC curves do not imply equal distributions of study-specific ROC curves or equal marginal ROC curves after random-effect integration.
 
@@ -368,7 +368,7 @@ hoyersub_roc <- fitHoyerSubgroup(data = prostate2,
                                  largest = list("4K" = 25, "PCA3" = 85, "PHI" = 85),
                                  testdirection="greater",
                                  variances = "common", 
-                                 constrain = "roc")
+                                 roc_constrain = "roc")
 anova(hoyersub_roc, hoyersub)
 ```
 
@@ -464,7 +464,7 @@ hoyernma_roc <- fitHoyerNMA(data = prostate2,
                             threshold = threshold,
                             smallest = list("4K" = 0.1, "PCA3" = 0.1, "PHI" = 0.1),
                             largest = list("4K" = 25, "PCA3" = 85, "PHI" = 85),
-                            constrain = "roc", 
+                            roc_constrain = "roc", 
                             testdirection="greater",
                             dist = "loglogistic")
 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/fitHoyerRP.R
 \name{fitHoyerRP}
 \alias{fitHoyerRP}
-\title{Fit a Threshold-Based Bivariate Royston-Parmar Model (HoyerRP)}
+\title{Fit a Threshold-Based Bivariate Royston-Parmar Model (Hoyer)}
 \usage{
 fitHoyerRP(
   data,

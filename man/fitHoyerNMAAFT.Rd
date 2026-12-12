@@ -10,6 +10,7 @@ fitHoyerNMAAFT(
   conflevel = 0.95,
   eval_threshold,
   constrain = NULL,
+  roc_constrain = NULL,
   tau_constrain = NULL,
   verbose = FALSE
 )
@@ -57,7 +58,20 @@ selected thresholds. Defaults to \code{0.95}.}
 positive numeric evaluation thresholds for each test.
 List names must match the test labels in \code{init}.}
 
-\item{constrain}{Optional character string specifying
+\item{constrain}{Optional character string specifying constraints
+on the shared study-level covariance structure:
+\describe{
+\item{\code{NULL}}{All covariance parameters are estimated. Default.}
+\item{"rho"}{The study-level correlation is fixed at zero.}
+\item{"su0"}{The non-diseased study-level standard deviation
+is constrained to approximately zero, with zero correlation.}
+\item{"su1"}{The diseased study-level standard deviation
+is constrained to approximately zero, with zero correlation.}
+\item{"all"}{Both study-level standard deviations are constrained
+to approximately zero, with zero correlation.}
+}}
+
+\item{roc_constrain}{Optional character string specifying
 constraints on the test-specific fixed-effect
 distributional parameters:
 \describe{
@@ -67,8 +81,8 @@ parameters. Default.
 }
 \item{"roc"}{
 Constrains the ROC parameters
-\eqn{\log(\lambda_{0g}/\lambda_{1g})} and
-\eqn{(\beta_{1g}-\beta_{0g})/\lambda_{1g}}
+\eqn{\log(\lambda_{0k}/\lambda_{1k})} and
+\eqn{(\beta_{1k}-\beta_{0k})/\lambda_{1k}}
 to be common across tests, resulting in
 identical fixed-effect ROC curves.
 }
@@ -117,7 +131,8 @@ inheriting from \code{"HoyerAFT"} and
 \item{sensspec}{Test-specific sensitivity and
 specificity estimates at the selected thresholds}
 \item{tests}{Diagnostic test labels}
-\item{constrain}{Selected constraint on the
+\item{constrain}{Selected study-level covariance constraint.}
+\item{roc_constrain}{Selected constraint on the
 test-specific fixed-effect parameters}
 \item{tau_constrain}{Arm-level variance components fixed at
 zero}

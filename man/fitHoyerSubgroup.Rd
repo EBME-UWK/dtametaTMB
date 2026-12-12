@@ -19,7 +19,7 @@ fitHoyerSubgroup(
   eval_threshold = NULL,
   conflevel = 0.95,
   dist = "loglogistic",
-  constrain = NULL,
+  roc_constrain = NULL,
   variances = c("common", "unequal"),
   verbose = FALSE,
   ...
@@ -80,7 +80,7 @@ Defaults to \code{0.95}.}
 distribution for the AFT model. One of \code{"weibull"},
 \code{"lognormal"}, or \code{"loglogistic"} (default).}
 
-\item{constrain}{Optional character string specifying
+\item{roc_constrain}{Optional character string specifying
 constraints on the subgroup-specific fixed-effect
 distributional parameters:
 \describe{
@@ -134,7 +134,7 @@ with subgroup-specific parameter names}
 \item{sensspec}{Subgroup-specific sensitivity and
 specificity estimates at the selected thresholds}
 \item{subgroups}{Subgroup labels}
-\item{constrain}{Selected constraint on the
+\item{roc_constrain}{Selected constraint on the
 subgroup-specific fixed-effect parameters.}
 \item{variances}{Selected variance-covariance structure}
 }
@@ -193,7 +193,7 @@ Under \code{variances = "common"}, the random-effect
 standard deviations and correlation are constrained
 to be equal across subgroups.
 
-When \code{variances = "unequal"} and \code{constrain=NULL},
+When \code{variances = "unequal"} and \code{roc_constrain=NULL},
 the likelihood
 factorizes across subgroups, provided that each study
 belongs to exactly one subgroup.
@@ -202,12 +202,30 @@ Hoyer models to the subgroups, apart from numerical
 optimization differences.
 
 The distributional scale parameters are subgroup-specific
-under \code{constrain = NULL} and
-\code{constrain = "roc"}, but common across subgroups
-under \code{constrain = "all"}.
+under \code{roc_constrain = NULL} and
+\code{roc_constrain = "roc"}, but common across subgroups
+under \code{roc_constrain = "all"}.
 
 Missing values are removed during data restructuring.
 A message identifies the affected studies.
+}
+\examples{
+\dontrun{
+data("prostate")
+prostate2 <- prostate[prostate$consistent==1,]
+prostate2$study2 <- paste0(prostate2$study,"_",prostate2$test)
+fit <- fitHoyerSubgroup(data = prostate2,
+                        TP=TP,FP=FP,FN=FN,TN=TN,
+                        study=study2,
+                        subgroup=test,
+                        threshold=threshold,
+                        smallest = list("4K" = 0.1,"PCA3" = 0.1,"PHI" = 0.1),
+                        largest = list("4K" = 25,"PCA3" = 85,"PHI" = 85))
+
+fit
+summary(fit)
+}
+
 }
 \references{
 Hoyer, A., Hirt, S., Kuss, O. (2018).
