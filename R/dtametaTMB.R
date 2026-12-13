@@ -10,7 +10,7 @@
 #' * Nyaga arm-based network meta-analysis
 #' * HSROC network meta-analysis
 #' * Hoyer multiple-threshold models
-#' * Hoyer subgroup and network extensions
+#' * Hoyer subgroup, network, and Royston-Parmar extensions
 #' * Latent class analysis for studies with an imperfect reference standard
 #'
 #' Main workflow
@@ -26,6 +26,9 @@
 #' * fitHoyer() -> print() -> summary() -> plot() -> forest()
 #' * fitHoyerSubgroup() -> print() -> summary() -> plot() -> forest()
 #' * fitHoyerNMA() -> print() -> summary() -> plot() -> forest()
+#' * fitHoyerRP() -> print() -> summary() -> plot() -> forest()
+#' * fitHoyerRPSubgroup() -> print() -> summary() -> plot() -> forest()
+#' * fitHoyerRPNMA() -> print() -> summary() -> plot() -> forest()
 #' * fitReitsmaLCA() -> print() -> summary() -> plot() -> forest()
 #' * fitReitsmaSubgroupLCA() -> print() -> summary() -> plot() -> forest()
 #' * fitRutterGatsonisLCA() -> print() -> summary() -> plot() -> forest()

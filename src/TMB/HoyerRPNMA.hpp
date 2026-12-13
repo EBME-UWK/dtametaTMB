@@ -22,6 +22,7 @@ Type HoyerRPNMA(objective_function<Type>* obj)
     DATA_IVECTOR(study);
     DATA_IVECTOR(test);
     DATA_IVECTOR(arm);
+    DATA_IVECTOR(arm_test);
     DATA_INTEGER(nstudy);
     DATA_INTEGER(ntest);
     DATA_INTEGER(narm);
@@ -44,6 +45,7 @@ Type HoyerRPNMA(objective_function<Type>* obj)
     if(test.size()    != n) error("test size mismatch");
     if(arm.size()     != n) error("arm size mismatch");
     if(threshold_test.size() != threshold.size()) error("threshold_test size mismatch");
+    if(arm_test.size() != narm) error("arm_test size mismatch");
 
     /* ===== FIXED EFFECTS ===== */
 
@@ -129,11 +131,13 @@ Type HoyerRPNMA(objective_function<Type>* obj)
 
     /* ===== RANDOM EFFECTS (ARM-LEVEL) ===== */
 
-    PARAMETER(log_tau0);
-    PARAMETER(log_tau1);
+    PARAMETER_VECTOR(log_tau0);
+    PARAMETER_VECTOR(log_tau1);
 
-    Type tau0 = exp(log_tau0);
-    Type tau1 = exp(log_tau1);
+    vector<Type> tau0 = exp(log_tau0);
+    vector<Type> tau1 = exp(log_tau1);
+
+    if (log_tau0.size() != ntest || log_tau1.size() != ntest) error("Arm-level variance length mismatch");
 
     PARAMETER_VECTOR(v0);
     PARAMETER_VECTOR(v1);
@@ -154,8 +158,9 @@ Type HoyerRPNMA(objective_function<Type>* obj)
     }
     
     for(int a = 0; a < narm; a++) {
-       nll -= dnorm(v0(a), Type(0), tau0, true);
-       nll -= dnorm(v1(a), Type(0), tau1, true);
+       int k = arm_test(a);
+       nll -= dnorm(v0(a), Type(0), tau0(k), true);
+       nll -= dnorm(v1(a), Type(0), tau1(k), true);
     }
 
     /* ===== OBSERVATION CONTRIBUTION ===== */

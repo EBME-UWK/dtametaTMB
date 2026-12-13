@@ -4,7 +4,6 @@ subtitle: "Reitsma and Rutter-Gatsonis Models with an Imperfect Reference Standa
 format: 
   html:
    toc: TRUE
-#  pdf
 vignette: >
   %\VignetteIndexEntry{Latent Class Meta-Analysis}
   %\VignetteEngine{quarto::html}

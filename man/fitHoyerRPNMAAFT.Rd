@@ -16,6 +16,7 @@ fitHoyerRPNMAAFT(
   mono_pen = 100,
   constrain = NULL,
   tau_constrain = NULL,
+  tau_variances = c("common", "unequal"),
   verbose = FALSE
 )
 }
@@ -125,6 +126,15 @@ Both arm-level variance components may be fixed at zero by specifying
 residual heterogeneity among study-test arms is removed, while the
 shared study-level variance-covariance structure remains.}
 
+\item{tau_variances}{Character string specifying the arm-level
+variance structure:
+\describe{
+\item{"common"}{Common arm-level standard deviations
+\eqn{\tau_0} and \eqn{\tau_1} across tests. Default.}
+\item{"unequal"}{Separate arm-level standard deviations
+\eqn{\tau_{0k}} and \eqn{\tau_{1k}} for each test.}
+}}
+
 \item{verbose}{Whether TMB optimization output
 should be printed. Defaults to \code{FALSE}.}
 }
@@ -195,7 +205,7 @@ bivariate normal distribution with covariance matrix
 \eqn{\Sigma}.
 
 The independent arm-level random effects have
-standard deviations \eqn{\tau_0} and \eqn{\tau_1}.
+standard deviations \eqn{\tau_0k} and \eqn{\tau_1k}.
 
 The resulting model estimates:
 \itemize{
@@ -203,7 +213,7 @@ The resulting model estimates:
 \item Test-specific spline coefficients
 \item Two shared study-level standard deviations
 \item One shared study-level correlation
-\item Two arm-level standard deviations
+\item Test-specific arm-level standard deviations
 }
 
 Study-level and arm-level random effects are integrated

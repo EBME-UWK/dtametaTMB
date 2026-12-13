@@ -216,6 +216,12 @@ anova.HSROCnet <- function(object, ..., test = "Chisq") {
 
 #' @rdname anova.dtametaTMB
 #' @export
+anova.HoyerAFT <- function(object, ..., test = "Chisq") {
+  anova_lrt(object, ..., test = test)
+}
+
+#' @rdname anova.dtametaTMB
+#' @export
 anova.HoyerSubgroupAFT <- function(object, ..., test = "Chisq") {
   anova_lrt(object, ..., test = test)
 }
@@ -223,5 +229,23 @@ anova.HoyerSubgroupAFT <- function(object, ..., test = "Chisq") {
 #' @rdname anova.dtametaTMB
 #' @export
 anova.HoyerNMAAFT <- function(object, ..., test = "Chisq") {
+  anova_lrt(object, ..., test = test)
+}
+
+#' @rdname anova.dtametaTMB
+#' @export
+anova.HoyerRPAFT <- function(object, ..., test = "Chisq") {
+  anova_lrt(object, ..., test = test)
+}
+  
+#' @rdname anova.dtametaTMB
+#' @export
+anova.HoyerRPSubgroupAFT <- function(object, ..., test = "Chisq") {
+  anova_lrt(object, ..., test = test)
+}
+
+#' @rdname anova.dtametaTMB
+#' @export
+anova.HoyerRPNMAAFT <- function(object, ..., test = "Chisq") {
   anova_lrt(object, ..., test = test)
 }

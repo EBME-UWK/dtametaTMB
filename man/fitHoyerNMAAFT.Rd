@@ -11,6 +11,7 @@ fitHoyerNMAAFT(
   eval_threshold,
   constrain = NULL,
   roc_constrain = NULL,
+  tau_variances = c("common", "unequal"),
   tau_constrain = NULL,
   verbose = FALSE
 )
@@ -90,6 +91,15 @@ identical fixed-effect ROC curves.
 Constrains all test-specific location and
 distributional scale parameters to be common.
 }
+}}
+
+\item{tau_variances}{Character string specifying the arm-level
+variance structure:
+\describe{
+\item{"common"}{Common arm-level standard deviations
+\eqn{\tau_0} and \eqn{\tau_1} across tests. Default.}
+\item{"unequal"}{Separate arm-level standard deviations
+\eqn{\tau_{0k}} and \eqn{\tau_{1k}} for each test.}
 }}
 
 \item{tau_constrain}{Optional character vector specifying arm-level
@@ -175,7 +185,7 @@ bivariate normal distribution with covariance matrix
 \eqn{\Sigma}.
 
 The independent arm-level random effects have
-standard deviations \eqn{\tau_0} and \eqn{\tau_1}.
+standard deviations \eqn{\tau_0k} and \eqn{\tau_1k}.
 
 The resulting model estimates:
 \itemize{
@@ -183,13 +193,8 @@ The resulting model estimates:
 \item Test-specific distributional scale parameters
 \item Two shared study-level standard deviations
 \item One shared study-level correlation
-\item Two arm-level standard deviations
+\item Test-specific arm-level standard deviations
 }
-
-With no constraints, the number of estimated fixed parameters for
-\eqn{K} diagnostic tests is
-
-\deqn{4K + 5.}
 
 Study-level and arm-level random effects are integrated
 out using the Laplace approximation implemented in TMB.

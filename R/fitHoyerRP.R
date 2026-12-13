@@ -591,7 +591,7 @@ print.HoyerRPAFT <- function(x, ...) {
   cat("BIC               :", round(BIC(x), 3), "\n")
   cat("\n")
   cat("Distribution      :", "Royston-Parmer ( logit-CDF )", "\n")
-  cat("Interior knots    :", length(x$knots$knots0) - 2L ," / ", length(x$knots$knots0) - 2L, "\n")
+  cat("Interior knots    :", length(x$knots$knots0) - 2L ," / ", length(x$knots$knots1) - 2L, "\n")
   cat("Monotonicity      :", if (mono) "Satisfied" else "Not satisfied", "\n")
   cat("Test direction    :", unique(x$data$testdirection), "\n")
   

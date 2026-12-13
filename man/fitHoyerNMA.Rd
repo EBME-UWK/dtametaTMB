@@ -21,6 +21,7 @@ fitHoyerNMA(
   dist = "loglogistic",
   constrain = NULL,
   roc_constrain = NULL,
+  tau_variances = c("common", "unequal"),
   tau_constrain = NULL,
   verbose = FALSE,
   ...
@@ -115,20 +116,29 @@ distributional scale parameters to be common.
 }
 }}
 
+\item{tau_variances}{Character string specifying the arm-level
+variance structure:
+\describe{
+\item{"common"}{Common arm-level standard deviations
+\eqn{\tau_0} and \eqn{\tau_1} across tests. Default.}
+\item{"unequal"}{Separate arm-level standard deviations
+\eqn{\tau_{0k}} and \eqn{\tau_{1k}} for each test.}
+}}
+
 \item{tau_constrain}{Optional character vector specifying arm-level
 variance components to be fixed at zero.
 
 Allowed values are:
 \describe{
 \item{\code{NULL}}{
-Both arm-level variance components, \eqn{\tau_0^2} and
-\eqn{\tau_1^2}, are estimated. This is the default.
+Both arm-level variance components, \eqn{\tau_0k^2} and
+\eqn{\tau_1k^2}, are estimated. This is the default.
 }
 \item{\code{"tau0"}}{
-The arm-level variance \eqn{\tau_0^2}, is fixed at zero.
+The arm-level variances \eqn{\tau_0k^2}, are fixed at zero.
 }
 \item{\code{"tau1"}}{
-The arm-level variance \eqn{\tau_1^2}, is fixed at zero.
+The arm-level variances \eqn{\tau_1k^2}, are fixed at zero.
 }
 }
 
@@ -230,13 +240,13 @@ The covariance matrix is
 The study-test-arm random effects are assumed independent:
 
 \deqn{
-\delta_{0ik} \sim N(0,\tau_0^2)
+\delta_{0ik} \sim N(0,\tau_0k^2)
 }
 
 and
 
 \deqn{
-\delta_{1ik} \sim N(0,\tau_1^2).
+\delta_{1ik} \sim N(0,\tau_1k^2).
 }
 
 Arm-level random effects are independent of the shared
@@ -245,16 +255,16 @@ study-level random effects.
 The total marginal location variances are
 
 \deqn{
-\sigma_0^2 + \tau_0^2
+\sigma_0^2 + \tau_0k^2
 }
 
 and
 
 \deqn{
-\sigma_1^2 + \tau_1^2.
+\sigma_1^2 + \tau_1k^2.
 }
 
-The model uses common study-level and arm-level
+The model uses common study-level and test-specific arm-level
 variance parameters across diagnostic tests.
 Test-specific location and distributional scale parameters
 are unrestricted by default. They can be constrained to produce identical

@@ -4,7 +4,6 @@ subtitle: "Subgroup Analysis"
 format: 
   html:
    toc: TRUE
- #  pdf
 vignette: >
   %\VignetteIndexEntry{Meta-Regression}
   %\VignetteEncoding{UTF-8}

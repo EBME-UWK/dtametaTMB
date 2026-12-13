@@ -3,7 +3,6 @@ title: "RevMan-Style Study Markers in SROC Plots"
 format: 
   html:
    toc: TRUE
-#  pdf
 vignette: >
   %\VignetteIndexEntry{RevMan-Style Study Markers in SROC Plots}
   %\VignetteEngine{quarto::html}

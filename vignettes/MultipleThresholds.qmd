@@ -4,7 +4,7 @@ subtitle: "Hoyer Bivariate Time-to-Event Models"
 format: 
   html:
    toc: TRUE
-#   pdf
+# pdf
 vignette: >
   %\VignetteIndexEntry{Meta- and Network Meta-Analysis with Multiple Thresholds}
   %\VignetteEncoding{UTF-8}
@@ -172,7 +172,7 @@ summary(hoyer)
 #| echo: TRUE
 #| fig.height: 8
 #| fig.width: 8
-plot(hoyer,
+plot(hoyer,size="se_revman",symbol="ellipse",
      main="Diagnostic Test Accuracy Meta-Analysis\nLoglogistic Model")
 ```
 
@@ -244,7 +244,7 @@ feno <- fitHoyer(data=FENO,
                  eval_threshold=seq(16,40,1),
                  smallest=2,
                  largest=120)
-plot(feno,size="se_revman",scale=0.03,
+plot(feno,size="se_revman",symbol="ellipse",
      main="Diagnostic Test Accuracy Meta-Analysis\nLoglogistic Model")
 ```
 
@@ -255,6 +255,7 @@ Smaller values in haemoglobin indicate disease.
 
 ```{r}
 #| echo: TRUE
+#| eval: FALSE
 data("anaemia")
 summary(anaemia$threshold)
 ```
@@ -283,7 +284,8 @@ less <-  fitHoyer(data=anaemia,
 #| eval: FALSE
 less
 summary(less)
-plot(less,main="Diagnostic Test Accuracy Meta-Analysis\nLoglogistic Model")
+plot(less,size="se_revman",symbol="ellipse",
+     main="Diagnostic Test Accuracy Meta-Analysis\nLoglogistic Model")
 ```
 
 
@@ -338,7 +340,7 @@ summary(hoyersub)
 plot(hoyersub,size="se_revman",nudge_legend=-0.2)
 ```
 
-# How can I constrain subgroup ROC curves?
+## How can I constrain subgroup ROC curves?
 
 The fixed-effect ROC curve of subgroup $g$ is determined by two quantities:
 
@@ -374,7 +376,7 @@ anova(hoyersub_roc, hoyersub)
 
 The usual chi-square reference distribution is asymptotic and may be unreliable when nuisance variance or correlation parameters lie near their boundaries.
 
-# What is Hoyer network meta-analysis?
+## What is Hoyer network meta-analysis?
 
 `fitHoyerNMA()` combines threshold-specific results for several diagnostic tests, including studies evaluating more than one test.
 
@@ -395,20 +397,20 @@ $$
 and the independent arm-level effects follow
 
 $$
-\delta_{0ik}\sim \mathcal{N}(0,\tau_0^2),\qquad
-\delta_{1ik}\sim \mathcal{N}(0,\tau_1^2).
+\delta_{0ik}\sim \mathcal{N}(0,\tau_{0k}^2),\qquad
+\delta_{1ik}\sim \mathcal{N}(0,\tau_{1k}^2).
 $$
 
-The arm-level effects are independent of one another and of the shared study effects. The five covariance parameters ($\sigma_0$, $\sigma_1$, $\rho$, $\tau_0$, $\tau_1$) are common across tests.
+The arm-level effects are independent of one another and of the shared study effects. The covariance parameters ($\sigma_0$, $\sigma_1$, $\rho$) are common across tests, while $\tau_{0k}$ and $\tau_{1k}$ are test-specific. However, by default `fitHoyerNMA()` assumes common arm-level effects, i.e. $\tau_{0}=\tau_{0k}$ and $\tau_{1}=\tau_{1k}$ for all tests $k$.
 
-# How is total heterogeneity defined?
+## How is total heterogeneity defined?
 
 For a future study-test arm, the total latent location variances are
 
 $$
-\mathbb{V}(u_{0i}+\delta_{0ik})=\sigma_0^2+\tau_0^2,
+\mathbb{V}(u_{0i}+\delta_{0ik})=\sigma_0^2+\tau_{0k}^2,
 \qquad
-\mathbb{V}(u_{1i}+\delta_{1ik})=\sigma_1^2+\tau_1^2.
+\mathbb{V}(u_{1i}+\delta_{1ik})=\sigma_1^2+\tau_{1k}^2.
 $$
 
 The within-arm covariance is $\rho\sigma_0\sigma_1$, and the resulting total correlation is
@@ -416,12 +418,12 @@ The within-arm covariance is $\rho\sigma_0\sigma_1$, and the resulting total cor
 $$
 \rho_{\mathrm{total}}=
 \frac{\rho\sigma_0\sigma_1}
-{\sqrt{(\sigma_0^2+\tau_0^2)(\sigma_1^2+\tau_1^2)}}.
+{\sqrt{(\sigma_0^2+\tau_{0k}^2)(\sigma_1^2+\tau_[1k}^2)}.
 $$
 
 For two different tests evaluated in the same study, their latent non-diseased locations share $\sigma_0^2$, and their diseased locations share $\sigma_1^2$. This models dependence from the common study context, but it does not explicitly model within-participant pairing of index tests.
 
-# How do I fit the Hoyer network model?
+## How do I fit the Hoyer network model?
 
 ```{r}
 #| echo: TRUE
@@ -443,7 +445,7 @@ plot(hoyernma,size="se_revman",nudge_legend=-0.2)
 
 The estimated shared study-level correlation is close to its upper boundary. Its Wald standard error should be interpreted cautiously.
 
-# How do I test equality of network ROC curves?
+## How do I test equality of network ROC curves?
 
 The same ROC reparameterization applies to the network model:
 
@@ -452,7 +454,7 @@ A_k=\frac{\lambda_{0k}}{\lambda_{1k}},\qquad
 \Delta_k=\frac{\beta_{1k}-\beta_{0k}}{\lambda_{1k}}.
 $$
 
-With `constrain = "roc"`, the two ROC parameters are common across tests, while test-specific location and distributional scale parameters may still differ. 
+With `roc_constrain = "roc"`, the two ROC parameters are common across tests, while test-specific location and distributional scale parameters may still differ. 
 
 ```{r}
 #| echo: TRUE
@@ -472,28 +474,120 @@ anova(hoyernma_roc, hoyernma)
 plot(hoyernma_roc)
 ```
 
-# How does the subgroup model differ from the network model?
+## How does the subgroup model differ from the network model?
 
 | Feature | `fitHoyerSubgroup()` | `fitHoyerNMA()` |
 |:--|:--|:--|
 | Unit sharing random effects | One study in one subgroup | Original study across test arms |
 | Study-level covariance | Common or subgroup-specific | Common |
 | Arm-level random effects | Not separately estimated | Independent effects for each study-test arm |
-| Fixed-effect ROC equality | `constrain = "roc"` | `constrain = "roc"` |
-| Equality of distributions | `constrain = "all"` | `constrain = "all"` |
+| Fixed-effect ROC equality | `roc_constrain = "roc"` | `roc_constrain = "roc"` |
+| Equality of distributions | `roc_constrain = "all"` | `roc_constrain = "all"` |
 
 The subgroup model is useful for comparing tests or categories when the observations are treated as independent study-subgroup units. The network model is useful when multiple tests are reported within the same study.
 
-# What are the current model limitations?
+## What are the Hoyer Royston-Parmar models?
 
-  -   The Hoyer models assume a specified parametric family for positive test measurements. 
+The functions `fitHoyerRP()`, `fitHoyerRPSubgroup()`, and
+`fitHoyerRPNMA()` extend the parametric Hoyer framework by introducing survival 
+distributions with flexible Royston-Parmar-type splines.
+
+The cumulative distribution function is modelled on the
+logit scale as follows:
+
+$$
+\operatorname{logit}\{F_j(y \mid u_{ji})\}
+=
+\alpha_j + \delta_j \log(y)
++ \sum_{m=1}^{M_j}\gamma_{jm}B_{jm}(\log y)
++ u_{ji},
+$$
+
+where $j=0$ and $j=1$
+denote non-diseased and diseased individuals, respectively. 
+The functions $B_{jm}$ are
+restricted cubic spline basis functions, and $M_j$ denotes
+the number of interior knots.
+
+The random effects follow the same bivariate normal
+structure as in the original Hoyer model.
+
+When no interior knots are specified, the model reduces
+to a log-logistic distribution. Additional knots allow
+more flexible distributional shapes, which may be useful
+for diagnostic tests with complex threshold-response
+relationships.
+
+The arguments `n_internal0` and `n_internal1` control
+the number of interior knots separately for the
+non-diseased and diseased distributions. Alternatively,
+knot locations can be specified explicitly using
+`knots0` and `knots1`.
+
+A monotonicity penalty discourages non-monotone cumulative
+distribution functions. Global monotonicity is additionally
+assessed after estimation.
+
+## How do I fit the Hoyer Royston-Parmar model?
+
+The `fitHoyerRP()` function uses the same data structure
+as `fitHoyer()`.
+
+```{r}
+#| echo: TRUE
+#| results: 'hide'
+hoyer_rp <- fitHoyerRP(data = diabetes,
+                       TP = TP, FP = FP, FN = FN, TN = TN,
+                       study = study,
+                       threshold = threshold,
+                       testdirection = "greater",
+                       eval_threshold = c(5, 5.5, 6, 6.5, 7, 7.5),
+                       smallest = 2,
+                       largest = 10,
+                       n_internal0 = 1,
+                       n_internal1 = 1)
+```
+
+```{r}
+#| echo: TRUE
+hoyer_rp
+summary(hoyer_rp)
+```
+
+The fitted model provides sensitivity and specificity
+estimates at the selected thresholds, together with
+confidence intervals.
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 8
+plot(hoyer_rp,size="se_revman",symbol="ellipse",
+     main = "Diagnostic Test Accuracy Meta-Analysis\nHoyer Royston-Parmar Model")
+```
+
+The summary ROC curve is evaluated at zero random effects. It therefore represents 
+a typical study rather than a population-averaged estimate.
+
+## What about subgroup and network meta-analysis?
+
+The functions `fitHoyerRPSubgroup()` and `fitHoyerRPNMA()`
+extend the Royston-Parmar model to subgroup and network
+meta-analysis.
+
+Their random-effects structures are analogous to those
+of `fitHoyerSubgroup()` and `fitHoyerNMA()`, while allowing subgroup- or
+test-specific knot configuration. 
+
+## What are the current model limitations?
+
   -   The subgroup and network models estimate fixed-effect ROC curves evaluated at zero random effects, not population-averaged curves or prediction intervals. 
   -   The Wald intervals and asymptotic likelihood-ratio tests may be unreliable near variance-component or correlation boundaries. 
-  -   The network model uses marginal threshold-specific tables and does not account for individual-level dependence between paired index tests beyond the shared study context.
+  -   The network models rely on marginal threshold-specific tables and do not account for individual-level dependence between paired index tests beyond the shared study context.
 
 ## References
 
-Hoyer, A., Hirt, S., Kuss, O. 
+Hoyer, A., Hirt, & S., Kuss, O. 
 (2018).
 Meta-analysis of full ROC curves using bivariate time-to-event models for interval-censored data.
 *Research Synthesis Methods*, 9(1), 62-72.
@@ -507,6 +601,11 @@ Nyaga, V. N., Aerts, M., & Arbyn, M.
 (2018). 
 ANOVA model for network meta-analysis of diagnostic test accuracy data. 
 *Statistical Methods in Medical Research*, 27(6), 1766-1784.
+
+Royston, P., & Parmar, M. K. B. 
+(2002).
+Flexible parametric proportional-hazards and proportional-odds models for censored survival data, with application to prognostic modelling and estimation of treatment effects.
+*Statistics in Medicine*, 21(13), 2175-2197.
 
 Deeks, J. J., Bossuyt, P. M., Leeflang, M. M., & Takwoingi, Y.
 (editors) (2023).

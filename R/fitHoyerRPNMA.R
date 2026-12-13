@@ -114,6 +114,15 @@
 #' to approximately zero, with zero correlation.}
 #' }
 #' 
+#' @param tau_variances Character string specifying the arm-level
+#' variance structure:
+#' \describe{
+#' \item{"common"}{Common arm-level standard deviations
+#' \eqn{\tau_0} and \eqn{\tau_1} across tests. Default.}
+#' \item{"unequal"}{Separate arm-level standard deviations
+#' \eqn{\tau_{0k}} and \eqn{\tau_{1k}} for each test.}
+#' }
+#' 
 #' @param tau_constrain Optional character vector specifying arm-level
 #'   variance components to be fixed at zero.
 #'
@@ -190,13 +199,13 @@
 #' The study-test-arm random effects are assumed independent:
 #'
 #' \deqn{
-#' v_{0ik} \sim N(0,\tau_0^2)
+#' v_{0ik} \sim N(0,\tau_0k^2)
 #' }
 #'
 #' and
 #'
 #' \deqn{
-#' v_{1ik} \sim N(0,\tau_1^2).
+#' v_{1ik} \sim N(0,\tau_1k^2).
 #' }
 #'
 #' Arm-level random effects are independent of the shared
@@ -205,16 +214,16 @@
 #' The total marginal random-intercept variances are
 #'
 #' \deqn{
-#' \sigma_0^2 + \tau_0^2
+#' \sigma_0^2 + \tau_0k^2
 #' }
 #'
 #' and
 #'
 #' \deqn{
-#' \sigma_1^2 + \tau_1^2.
+#' \sigma_1^2 + \tau_1k^2.
 #' }
 #'
-#' The model uses common study-level and arm-level
+#' The model uses common study-level and test-specific arm-level
 #' variance parameters across diagnostic tests.
 #' Test-specific location parameters 
 #' are unrestricted by default. 
@@ -293,6 +302,7 @@ fitHoyerRPNMA <- function(data,
                           knots1=NULL,
                           mono_pen=100,
                           constrain=NULL,
+                          tau_variances=c("common","unequal"),
                           tau_constrain=NULL,
                           verbose=FALSE,
                           ...){
@@ -401,6 +411,7 @@ fitHoyerRPNMA <- function(data,
                           knots1=knots1,
                           mono_pen=mono_pen,
                           constrain=constrain,
+                          tau_variances=tau_variances,
                           tau_constrain=tau_constrain,
                           verbose=verbose)
   
@@ -509,6 +520,15 @@ fitHoyerRPNMA <- function(data,
 #' to approximately zero, with zero correlation.}
 #' }
 #'
+#' @param tau_variances Character string specifying the arm-level
+#' variance structure:
+#' \describe{
+#' \item{"common"}{Common arm-level standard deviations
+#' \eqn{\tau_0} and \eqn{\tau_1} across tests. Default.}
+#' \item{"unequal"}{Separate arm-level standard deviations
+#' \eqn{\tau_{0k}} and \eqn{\tau_{1k}} for each test.}
+#' }
+#'
 #' @param tau_constrain Optional character vector specifying arm-level
 #'   variance components to be fixed at zero.
 #'
@@ -566,7 +586,7 @@ fitHoyerRPNMA <- function(data,
 #' \eqn{\Sigma}.
 #'
 #' The independent arm-level random effects have
-#' standard deviations \eqn{\tau_0} and \eqn{\tau_1}.
+#' standard deviations \eqn{\tau_0k} and \eqn{\tau_1k}.
 #'
 #' The resulting model estimates:
 #' \itemize{
@@ -574,7 +594,7 @@ fitHoyerRPNMA <- function(data,
 #' \item Test-specific spline coefficients
 #' \item Two shared study-level standard deviations
 #' \item One shared study-level correlation
-#' \item Two arm-level standard deviations
+#' \item Test-specific arm-level standard deviations
 #' }
 #'
 #' Study-level and arm-level random effects are integrated
@@ -641,7 +661,9 @@ fitHoyerRPNMAAFT <- function(data,
                              mono_pen=100,
                              constrain=NULL,
                              tau_constrain=NULL,
+                             tau_variances=c("common","unequal"),
                              verbose=FALSE) {
+  tau_variances <- match.arg(tau_variances)
   allowed_tau_constraints <- c(
     "tau0",
     "tau1"
@@ -728,6 +750,7 @@ fitHoyerRPNMAAFT <- function(data,
   if (anyNA(test_factor)) {stop("Test labels do not match initialization.")}
   study_arm <- factor(paste0(study_factor,"//",test_factor))
   narm      <- nlevels(study_arm)
+  arm_test  <- test_factor[match(levels(study_arm), as.character(study_arm))]
   
   # Prepare knots
   if (is.null(n_internal0)) { n_internal0 <- as.list(stats::setNames(rep(1L, ntest), test)) }
@@ -766,6 +789,7 @@ fitHoyerRPNMAAFT <- function(data,
     study     = as.integer(factor(datar$study)) - 1,
     test      = as.integer(test_factor) - 1,
     arm       = as.integer(study_arm) - 1,
+    arm_test  = as.integer(arm_test) - 1,
     nstudy    = length(unique(datar$study)),
     ntest     = ntest,
     narm      = narm,
@@ -795,22 +819,27 @@ fitHoyerRPNMAAFT <- function(data,
     rho_trans  = mean(atanh(init$coru0u1_init)),
     u0 = rep(0, dat2$nstudy),
     u1 = rep(0, dat2$nstudy),
-    log_tau0   = log_su0_init+0.5*log(1-sigma_fraction),
-    log_tau1   = log_su1_init+0.5*log(1-sigma_fraction),
+    log_tau0   = rep(log_su0_init+0.5*log(1-sigma_fraction),ntest),
+    log_tau1   = rep(log_su1_init+0.5*log(1-sigma_fraction),ntest),
     v0 = rep(0, dat2$narm),
     v1 = rep(0, dat2$narm)
   )
   
   map <- list()
   
+  if (tau_variances == "common") {
+    map$log_tau0 <- factor(rep(1, ntest))
+    map$log_tau1 <- factor(rep(1, ntest))
+  }
+  
   if (!is.null(tau_constrain)) {
     if ("tau0" %in% tau_constrain) {
-      parameters$log_tau0 <- log(.Machine$double.eps)
-      map$log_tau0        <- factor(NA)
+      parameters$log_tau0 <- rep(log(.Machine$double.eps),ntest)
+      map$log_tau0        <- factor(rep(NA),ntest)
     }
     if ("tau1" %in% tau_constrain) {
-      parameters$log_tau1 <- log(.Machine$double.eps)
-      map$log_tau1        <- factor(NA)
+      parameters$log_tau1 <- rep(log(.Machine$double.eps),ntest)
+      map$log_tau1        <- factor(rep(NA),ntest)
     }
   }
   
@@ -922,7 +951,7 @@ rename_hoyerrpnma_rows <- function(ss,test,gamma0_offset,gamma1_offset) {
   # Parameters with one estimate per test
   params <- c( "alpha0", "delta0", "alpha1", "delta1",
                "beta0", "lambda0", "beta1", "lambda1",
-               "pen0", "pen1")
+               "tau0", "tau1","pen0", "pen1")
   for (p in params) {
     i <- which(rn == p)
     if (length(i) == G) { rn[i] <- paste0(p, "_", test) }

@@ -17,7 +17,7 @@ Implemented methods
 \item Nyaga arm-based network meta-analysis
 \item HSROC network meta-analysis
 \item Hoyer multiple-threshold models
-\item Hoyer subgroup and network extensions
+\item Hoyer subgroup, network, and Royston-Parmar extensions
 \item Latent class analysis for studies with an imperfect reference standard
 }
 
@@ -34,6 +34,9 @@ Main workflow
 \item fitHoyer() -> print() -> summary() -> plot() -> forest()
 \item fitHoyerSubgroup() -> print() -> summary() -> plot() -> forest()
 \item fitHoyerNMA() -> print() -> summary() -> plot() -> forest()
+\item fitHoyerRP() -> print() -> summary() -> plot() -> forest()
+\item fitHoyerRPSubgroup() -> print() -> summary() -> plot() -> forest()
+\item fitHoyerRPNMA() -> print() -> summary() -> plot() -> forest()
 \item fitReitsmaLCA() -> print() -> summary() -> plot() -> forest()
 \item fitReitsmaSubgroupLCA() -> print() -> summary() -> plot() -> forest()
 \item fitRutterGatsonisLCA() -> print() -> summary() -> plot() -> forest()
