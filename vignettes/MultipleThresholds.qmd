@@ -2,9 +2,9 @@
 title: "Meta- and Network Meta-Analysis with Multiple Thresholds"
 subtitle: "Hoyer Bivariate Time-to-Event Models"
 format: 
-  html:
-   toc: TRUE
-# pdf
+#  html:
+#   toc: TRUE
+  pdf
 vignette: >
   %\VignetteIndexEntry{Meta- and Network Meta-Analysis with Multiple Thresholds}
   %\VignetteEncoding{UTF-8}
@@ -416,9 +416,9 @@ $$
 The within-arm covariance is $\rho\sigma_0\sigma_1$, and the resulting total correlation is
 
 $$
-\rho_{\mathrm{total}}=
+\rho_{\mathrm{total},k}=
 \frac{\rho\sigma_0\sigma_1}
-{\sqrt{(\sigma_0^2+\tau_{0k}^2)(\sigma_1^2+\tau_[1k}^2)}.
+{\sqrt{(\sigma_0^2+\tau_{0k}^2)(\sigma_1^2+\tau_{1k}^2)}}.
 $$
 
 For two different tests evaluated in the same study, their latent non-diseased locations share $\sigma_0^2$, and their diseased locations share $\sigma_1^2$. This models dependence from the common study context, but it does not explicitly model within-participant pairing of index tests.
@@ -578,6 +578,51 @@ meta-analysis.
 Their random-effects structures are analogous to those
 of `fitHoyerSubgroup()` and `fitHoyerNMA()`, while allowing subgroup- or
 test-specific knot configuration. 
+
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 10
+#| eval: FALSE
+hoyer_rpsub <- fitHoyerRPSubgroup(data = prostate2,
+                                  TP = TP, FP = FP, FN = FN, TN = TN,
+                                  study = study2, 
+                                  subgroup = test, 
+                                  threshold = threshold,
+                                  smallest = list("4K" = 0.1, "PCA3" = 0.1, "PHI" = 0.1),
+                                  largest = list("4K" = 25, "PCA3" = 85, "PHI" = 85),
+                                  n_internal0 = list("4K" = 1, "PCA3" = 1, "PHI" = 1),
+                                  n_internal1 = list("4K" = 1, "PCA3" = 1, "PHI" = 1),
+                                  testdirection="greater",
+                                  dist = "loglogistic")
+hoyer_rpsub
+summary(hoyer_rpsub)
+plot(hoyer_rpsub,size="se_revman",nudge_legend=-0.2)
+```
+
+
+```{r}
+#| echo: TRUE
+#| fig.height: 8
+#| fig.width: 10
+#| eval: FALSE
+hoyer_rpnma <- fitHoyerRPNMA(data = prostate2,
+                             TP = TP, FP = FP, FN = FN, TN = TN,
+                             study = study, 
+                             test = test, 
+                             threshold = threshold,
+                             smallest = list("4K" = 0.1, "PCA3" = 0.1, "PHI" = 0.1),
+                             largest = list("4K" = 25, "PCA3" = 85, "PHI" = 85),
+                             n_internal0 = list("4K" = 1, "PCA3" = 1, "PHI" = 1),
+                             n_internal1 = list("4K" = 1, "PCA3" = 1, "PHI" = 1),
+                             testdirection="greater",
+                             dist = "loglogistic")
+hoyer_rpnma
+summary(hoyer_rpnma)
+plot(hoyer_rpnma,size="se_revman",nudge_legend=-0.2)
+```
+
 
 ## What are the current model limitations?
 

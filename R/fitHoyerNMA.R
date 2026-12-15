@@ -788,11 +788,11 @@ fitHoyerNMAAFT <- function(data,
   if (!is.null(tau_constrain)) {
     if ("tau0" %in% tau_constrain) {
       parameters$log_tau0 <- rep(log(.Machine$double.eps),ntest)
-      map$log_tau0        <- factor(rep(NA),ntest)
+      map$log_tau0        <- factor(rep(NA,ntest))
     }
     if ("tau1" %in% tau_constrain) {
       parameters$log_tau1 <- rep(log(.Machine$double.eps),ntest)
-      map$log_tau1        <- factor(rep(NA),ntest)
+      map$log_tau1        <- factor(rep(NA,ntest))
     }
   }
   
