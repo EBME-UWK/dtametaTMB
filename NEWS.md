@@ -1,9 +1,13 @@
 # dtametaTMB 0.1.6
 
-* `fitHSROCnet()` implements an arm-based HSROC diagnostic test accuracy network meta-analysis model.
-
-* `fitHoyerSubgroup()` and `fitHoyerNMA()` implement subgroup and arm-based network meta-analysis for
-   diagnostic studies reporting 2x2 tables at multiple thresholds.
+* Added `fitHSROCnet()` for arm-based Rutter-Gatsonis (HSROC) diagnostic test accuracy
+  network meta-analysis.
+* Added `fitHoyerSubgroup()` and `fitHoyerNMA()` for subgroup and
+  arm-based network meta-analysis of diagnostic test accuracy data
+  reported at multiple thresholds.
+* Added `fitHoyerRP()`, `fitHoyerRPSubgroup()`, and `fitHoyerRPNMA()`,
+  providing flexible Royston-Parmar spline extensions of the
+  corresponding Hoyer models.
 
 # dtametaTMB 0.1.5
 

@@ -218,6 +218,11 @@ Meta-analysis of full ROC curves using bivariate
 time-to-event models for interval-censored data.
 \emph{Research Synthesis Methods}, 9(1), 62-72.
 \doi{10.1002/jrsm.1273}
+
+Nyaga, V. N., Aerts, M., & Arbyn, M. (2018).
+ANOVA model for network meta-analysis of diagnostic test accuracy data.
+\emph{Statistical Methods in Medical Research}, 27(6), 1766--1784.
+\doi{10.1177/0962280216669182}
 }
 \seealso{
 \code{\link{fitHoyerNMA}},

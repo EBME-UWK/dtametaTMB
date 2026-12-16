@@ -1087,7 +1087,7 @@ plot.HoyerRPSubgroupAFT <- function(x,
       graphics::legend("bottomright",
                        bty ="n",
                        legend = c(NA,"HSROC curve","Study estimates"),
-                       pch = c(NA,NA,symb),
+                       pch = c(NA,NA,symb[1]),
                        lty = c(NA,1,NA),
                        lwd = c(NA,2,NA),
                        col = c(NA,"black","darkgray"))
