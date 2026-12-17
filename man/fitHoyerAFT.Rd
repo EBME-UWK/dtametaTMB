@@ -9,7 +9,8 @@ fitHoyerAFT(
   init,
   conflevel = 0.95,
   eval_threshold = NULL,
-  verbose = FALSE
+  verbose = FALSE,
+  control = list()
 )
 }
 \arguments{
@@ -31,6 +32,10 @@ should be evaluated. If \code{NULL} (default), the median threshold from
 the original data is used.}
 
 \item{verbose}{Whether TMB optimization output should be printed (default: FALSE).}
+
+\item{control}{A list of control parameters passed to
+\code{\link[stats]{nlminb}}. Defaults to \code{list()},
+which uses the optimizer's default settings.}
 }
 \value{
 An object of class \code{"HoyerAFT"} containing:

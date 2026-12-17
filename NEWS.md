@@ -8,6 +8,9 @@
 * Added `fitHoyerRP()`, `fitHoyerRPSubgroup()`, and `fitHoyerRPNMA()`,
   providing flexible Royston-Parmar spline extensions of the
   corresponding Hoyer models.
+* Added `fitHoyerRPReitsmaNMA()` for hybrid network meta-analysis
+  of multiple-threshold continuous/ordinal tests together with
+  binary diagnostic tests using Royston-Parmar and Reitsma-type models.
 
 # dtametaTMB 0.1.5
 

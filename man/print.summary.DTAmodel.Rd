@@ -21,6 +21,7 @@
 \alias{print.summary.HoyerRPAFT}
 \alias{print.summary.HoyerRPSubgroupAFT}
 \alias{print.summary.HoyerRPNMAAFT}
+\alias{print.summary.HoyerRPReitsmaNMAAFT}
 \title{Print a Diagnostic Test Accuracy Model Summary}
 \usage{
 \method{print}{summary.DTAmodel}(x, digits = max(8L, getOption("digits") - 8L), ...)
@@ -62,6 +63,8 @@
 \method{print}{summary.HoyerRPSubgroupAFT}(x, digits = max(8L, getOption("digits") - 8L), ...)
 
 \method{print}{summary.HoyerRPNMAAFT}(x, digits = max(8L, getOption("digits") - 8L), ...)
+
+\method{print}{summary.HoyerRPReitsmaNMAAFT}(x, digits = max(8L, getOption("digits") - 8L), ...)
 }
 \arguments{
 \item{x}{A summary object inheriting from

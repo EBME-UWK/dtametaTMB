@@ -74,6 +74,10 @@
 #'
 #' @param verbose Logical. Whether TMB optimization output should
 #' be printed. Defaults to \code{FALSE}.
+#' 
+#' @param control A list of control parameters passed to
+#' \code{\link[stats]{nlminb}}. Defaults to \code{list()},
+#' which uses the optimizer's default settings.
 #'
 #' @return
 #' An object of class \code{"HoyerRPAFT"}, inheriting from
@@ -173,7 +177,8 @@ fitHoyerRP <- function(data,
                        knots0 = NULL,
                        knots1 = NULL,
                        mono_pen = 100,
-                       verbose=FALSE){
+                       verbose=FALSE,
+                       control=list()){
   
   TP_col <- deparse(substitute(TP))
   FP_col <- deparse(substitute(FP))
@@ -218,7 +223,8 @@ fitHoyerRP <- function(data,
                         knots0 = knots0,
                         knots1 = knots1,
                         mono_pen = mono_pen,
-                        verbose=verbose)
+                        verbose=verbose,
+                        control=control)
   return(fit)
 }
 
@@ -273,6 +279,10 @@ fitHoyerRP <- function(data,
 #'
 #' @param verbose Logical. Whether TMB optimization output
 #' should be printed. Defaults to \code{FALSE}.
+#' 
+#' @param control A list of control parameters passed to
+#' \code{\link[stats]{nlminb}}. Defaults to \code{list()},
+#' which uses the optimizer's default settings.
 #'
 #' @return
 #' An object of class \code{"HoyerRPAFT"} containing:
@@ -317,7 +327,8 @@ fitHoyerRPAFT <- function(data,
                           knots0=NULL,
                           knots1=NULL,
                           mono_pen=100,
-                          verbose=FALSE){
+                          verbose=FALSE,
+                          control=list()){
   
   # Extract components
   datao   <- data$original
@@ -409,13 +420,15 @@ fitHoyerRPAFT <- function(data,
                         silent = !verbose,
                         DLL = "dtametaTMB_TMBExports")
   # Optimization
-  fit <- stats::nlminb(obj$par,
-                       obj$fn,
-                       obj$gr)
+  fit <- stats::nlminb(start=obj$par,
+                       objective=obj$fn,
+                       gradient=obj$gr,
+                       control=control)
   
-  fit <- stats::nlminb(fit$par,
-                       obj$fn,
-                       obj$gr)
+  fit <- stats::nlminb(start=fit$par,
+                       objective=obj$fn,
+                       gradient=obj$gr,
+                       control=control)
   
   # Convergence warning.
   if (fit$convergence != 0) {

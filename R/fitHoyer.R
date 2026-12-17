@@ -53,6 +53,10 @@
 #'   and specificities at the chosen thresholds. Defaults to \code{0.95}.
 #' 
 #' @param verbose Whether TMB optimization output should be printed (default: FALSE).
+#' 
+#' @param control A list of control parameters passed to
+#' \code{\link[stats]{nlminb}}. Defaults to \code{list()},
+#' which uses the optimizer's default settings.
 #'
 #' @param ... Additional arguments (unused).
 #'
@@ -115,6 +119,7 @@ fitHoyer <- function(data,
                      conflevel=0.95,
                      dist = "loglogistic",
                      verbose=FALSE,
+                     control=list(),
                      ...) {
   
   # Basic argument checks
@@ -159,7 +164,7 @@ fitHoyer <- function(data,
   init <- initHoyerAFT(res$restructured, dist = dist)
   
   # Step 3: Fit model
-  fit <- fitHoyerAFT(res, init, eval_threshold=eval_threshold, conflevel=conflevel, verbose=verbose)
+  fit <- fitHoyerAFT(res, init, eval_threshold=eval_threshold, conflevel=conflevel, verbose=verbose, control=control)
   
   return(fit)
 }

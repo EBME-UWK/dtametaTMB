@@ -22,7 +22,8 @@ fitHoyerRP(
   knots0 = NULL,
   knots1 = NULL,
   mono_pen = 100,
-  verbose = FALSE
+  verbose = FALSE,
+  control = list()
 )
 }
 \arguments{
@@ -86,6 +87,10 @@ The penalty does not guarantee global monotonicity.}
 
 \item{verbose}{Logical. Whether TMB optimization output should
 be printed. Defaults to \code{FALSE}.}
+
+\item{control}{A list of control parameters passed to
+\code{\link[stats]{nlminb}}. Defaults to \code{list()},
+which uses the optimizer's default settings.}
 }
 \value{
 An object of class \code{"HoyerRPAFT"}, inheriting from

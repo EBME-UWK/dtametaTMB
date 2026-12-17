@@ -27,6 +27,10 @@
 #'   the original data is used.
 #'   
 #' @param verbose Whether TMB optimization output should be printed (default: FALSE).
+#' 
+#' @param control A list of control parameters passed to
+#' \code{\link[stats]{nlminb}}. Defaults to \code{list()},
+#' which uses the optimizer's default settings.
 #'
 #' @return An object of class \code{"HoyerAFT"} containing:
 #' \describe{
@@ -74,7 +78,7 @@
 #'
 #' @note Requires a compiled TMB model named \code{"Hoyer"}.
 #' @export
-fitHoyerAFT <- function(data, init, conflevel=0.95, eval_threshold = NULL, verbose=FALSE) {
+fitHoyerAFT <- function(data, init, conflevel=0.95, eval_threshold = NULL, verbose=FALSE, control=list()) {
 
   # Extract components
   datao   <- data$original
@@ -147,9 +151,15 @@ fitHoyerAFT <- function(data, init, conflevel=0.95, eval_threshold = NULL, verbo
                         silent = !verbose,
                         DLL = "dtametaTMB_TMBExports")
   # Optimization
-  fit <- stats::nlminb(obj$par,
-                       obj$fn,
-                       obj$gr)
+  fit <- stats::nlminb(start=obj$par,
+                       objective=obj$fn,
+                       gradient=obj$gr,
+                       control=control)
+  
+  fit <- stats::nlminb(start=fit$par,
+                       objective=obj$fn,
+                       gradient=obj$gr,
+                       control=control)
   
   # Convergence warning.
   if (fit$convergence != 0) {

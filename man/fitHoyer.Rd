@@ -19,6 +19,7 @@ fitHoyer(
   conflevel = 0.95,
   dist = "loglogistic",
   verbose = FALSE,
+  control = list(),
   ...
 )
 }
@@ -63,6 +64,10 @@ for the AFT model. One of \code{"weibull"}, \code{"lognormal"}, or
 \code{"loglogistic"} (default).}
 
 \item{verbose}{Whether TMB optimization output should be printed (default: FALSE).}
+
+\item{control}{A list of control parameters passed to
+\code{\link[stats]{nlminb}}. Defaults to \code{list()},
+which uses the optimizer's default settings.}
 
 \item{...}{Additional arguments (unused).}
 }

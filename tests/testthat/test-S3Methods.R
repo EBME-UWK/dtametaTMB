@@ -160,7 +160,8 @@ test_that("common generic methods work across inheritance hierarchy", {
     largest         = 10,
     dist            = "loglogistic",
     testdirection   = "greater",
-    eval_threshold  = c(5, 6, 7)
+    eval_threshold  = c(5, 6, 7),
+    control         = list(eval.max=5000,iter.max=5000,rel.tol=1e-12)
   )
   
   ## Hoyer Subgroup ---------------------------------------------
@@ -218,6 +219,17 @@ test_that("common generic methods work across inheritance hierarchy", {
                               threshold=threshold,
                               smallest = list("4K" = 0.1,"PCA3" = 0.1,"PHI" = 0.1),
                               largest = list("4K" = 25,"PCA3" = 85,"PHI" = 85))
+  
+  ## Hoyer RP NMA --------------------------------------------------
+  prostate2$testtype <- "continuous"
+  hoyerrpreitsmanma <- fitHoyerRPReitsmaNMA(data = prostate2,
+                                            TP=TP,FP=FP,FN=FN,TN=TN,
+                                            study=study,
+                                            test=test,
+                                            testtype=testtype,
+                                            threshold=threshold,
+                                            smallest = list("4K" = 0.1,"PCA3" = 0.1,"PHI" = 0.1),
+                                            largest = list("4K" = 25,"PCA3" = 85,"PHI" = 85))
   
   ## Nyaga ------------------------------------------------------
   
@@ -310,6 +322,7 @@ test_that("common generic methods work across inheritance hierarchy", {
   expect_no_error(plot(hoyerrp,legend=FALSE))
   expect_no_error(plot(hoyerrpsub,legend=FALSE))
   expect_no_error(plot(hoyerrpnma,legend=FALSE))
+  expect_no_error(plot(hoyerrpreitsmanma,legend=FALSE))
   expect_no_error(plot(nyaga,legend=FALSE))
   expect_no_error(plot(hsrocnet,legend=FALSE))
 })

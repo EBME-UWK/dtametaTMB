@@ -15,7 +15,8 @@ fitHoyerRPSubgroupAFT(
   knots1 = NULL,
   mono_pen = 100,
   variances = c("common", "unequal"),
-  verbose = FALSE
+  verbose = FALSE,
+  control = list()
 )
 }
 \arguments{
@@ -64,6 +65,10 @@ subgroup (\code{"unequal"}).}
 
 \item{verbose}{Logical. Whether TMB optimization output
 should be printed. Defaults to \code{FALSE}.}
+
+\item{control}{A list of control parameters passed to
+\code{\link[stats]{nlminb}}. Defaults to \code{list()},
+which uses the optimizer's default settings.}
 }
 \value{
 An object of class \code{"HoyerRPSubgroupAFT"} containing:

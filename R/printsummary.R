@@ -35,7 +35,9 @@ print.summary.DTAmodel <- function(x,
     summary.HoyerNMAAFT = "Summary: Hoyer NMA Model",
     summary.HoyerRPAFT = "Summary: Hoyer Royston-Parmar Model",
     summary.HoyerRPSubgroupAFT = "Summary: Hoyer Royston-Parmar Subgroup Model",
-    summary.HoyerRPNMAAFT = "Summary: Hoyer Royston-Parmar NMA Model"
+    summary.HoyerRPNMAAFT = "Summary: Hoyer Royston-Parmar NMA Model",
+    summary.HoyerRPReitsmaNMAAFT = "Summary: Hoyer Royston-Parmar Reitsma NMA Model"
+    
   )
   
   titles <- c(
@@ -174,3 +176,7 @@ print.summary.HoyerRPSubgroupAFT <- print.summary.DTAmodel
 #' @rdname print.summary.DTAmodel
 #' @export
 print.summary.HoyerRPNMAAFT <- print.summary.DTAmodel
+
+#' @rdname print.summary.DTAmodel
+#' @export
+print.summary.HoyerRPReitsmaNMAAFT <- print.summary.DTAmodel

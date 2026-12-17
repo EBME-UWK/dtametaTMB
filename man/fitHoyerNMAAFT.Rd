@@ -13,7 +13,8 @@ fitHoyerNMAAFT(
   roc_constrain = NULL,
   tau_variances = c("common", "unequal"),
   tau_constrain = NULL,
-  verbose = FALSE
+  verbose = FALSE,
+  control = list()
 )
 }
 \arguments{
@@ -126,6 +127,10 @@ shared study-level variance-covariance structure remains.}
 
 \item{verbose}{Whether TMB optimization output
 should be printed. Defaults to \code{FALSE}.}
+
+\item{control}{A list of control parameters passed to
+\code{\link[stats]{nlminb}}. Defaults to \code{list()},
+which uses the optimizer's default settings.}
 }
 \value{
 An object of class \code{"HoyerNMAAFT"},

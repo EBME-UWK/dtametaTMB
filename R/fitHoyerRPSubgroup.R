@@ -94,6 +94,10 @@
 #'
 #' @param verbose Logical. Whether TMB optimization output should
 #' be printed. Defaults to \code{FALSE}.
+#' 
+#' @param control A list of control parameters passed to
+#' \code{\link[stats]{nlminb}}. Defaults to \code{list()},
+#' which uses the optimizer's default settings.
 #'
 #' @param ... Additional arguments (currently unused).
 #'
@@ -208,6 +212,7 @@ fitHoyerRPSubgroup <- function(data,
                                mono_pen=100,
                                variances=c("common","unequal"),
                                verbose=FALSE,
+                               control=list(),
                                ...){
   
   variances <- match.arg(variances)
@@ -315,7 +320,8 @@ fitHoyerRPSubgroup <- function(data,
                                knots1=knots1,
                                mono_pen=mono_pen,
                                variances=variances,
-                               verbose=verbose)
+                               verbose=verbose,
+                               control=control)
   
   return(fit)
 }
@@ -384,6 +390,10 @@ fitHoyerRPSubgroup <- function(data,
 #'
 #' @param verbose Logical. Whether TMB optimization output
 #' should be printed. Defaults to \code{FALSE}.
+#' 
+#' @param control A list of control parameters passed to
+#' \code{\link[stats]{nlminb}}. Defaults to \code{list()},
+#' which uses the optimizer's default settings.
 #'
 #' @return
 #' An object of class \code{"HoyerRPSubgroupAFT"} containing:
@@ -445,7 +455,8 @@ fitHoyerRPSubgroupAFT <- function(data,
                                   knots1 = NULL,
                                   mono_pen = 100,
                                   variances = c("common","unequal"),
-                                  verbose=FALSE) {
+                                  verbose=FALSE,
+                                  control=list()) {
   
   variances <- match.arg(variances)
   # Extract components
@@ -570,13 +581,15 @@ fitHoyerRPSubgroupAFT <- function(data,
                         silent = !verbose,
                         DLL = "dtametaTMB_TMBExports")
   # Optimization
-  fit <- stats::nlminb(obj$par,
-                       obj$fn,
-                       obj$gr)
+  fit <- stats::nlminb(start=obj$par,
+                       objective=obj$fn,
+                       gradient=obj$gr,
+                       control=control)
   
-  fit <- stats::nlminb(fit$par,
-                       obj$fn,
-                       obj$gr)
+  fit <- stats::nlminb(start=fit$par,
+                       objective=obj$fn,
+                       gradient=obj$gr,
+                       control=control)
   
   # Convergence warning.
   if (fit$convergence != 0) {

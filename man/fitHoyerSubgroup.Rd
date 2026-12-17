@@ -22,6 +22,7 @@ fitHoyerSubgroup(
   roc_constrain = NULL,
   variances = c("common", "unequal"),
   verbose = FALSE,
+  control = list(),
   ...
 )
 }
@@ -116,6 +117,10 @@ are estimated for each subgroup.
 
 \item{verbose}{Whether TMB optimization output should
 be printed. Defaults to \code{FALSE}.}
+
+\item{control}{A list of control parameters passed to
+\code{\link[stats]{nlminb}}. Defaults to \code{list()},
+which uses the optimizer's default settings.}
 
 \item{...}{Additional arguments (currently unused).}
 }
