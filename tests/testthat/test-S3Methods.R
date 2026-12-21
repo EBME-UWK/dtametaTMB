@@ -230,7 +230,7 @@ test_that("common generic methods work across inheritance hierarchy", {
                                             threshold=threshold,
                                             smallest = list("4K" = 0.1,"PCA3" = 0.1,"PHI" = 0.1),
                                             largest = list("4K" = 25,"PCA3" = 85,"PHI" = 85))
-  
+
   ## Nyaga ------------------------------------------------------
   
   data("HPV", package = "dtametaTMB")
@@ -243,6 +243,16 @@ test_that("common generic methods work across inheritance hierarchy", {
                     study=StudyID,
                     test=Test)
   
+  HPV$testtype="binary"
+  HPV$threshold = NA
+  hoyerrpreitsmanma2 <- fitHoyerRPReitsmaNMA(data = HPV,
+                                             TP=TP,FP=FP,FN=FN,TN=TN,
+                                             study=StudyID,
+                                             test=Test,
+                                             testtype=testtype,
+                                             threshold=threshold,
+                                             smallest=list(),
+                                             largest=list())
   ## HSROCnet ----------------------------------------------------
   
   hsrocnet <- fitHSROCnet(data=HPV,
@@ -271,6 +281,8 @@ test_that("common generic methods work across inheritance hierarchy", {
     hoyerrp,
     hoyerrpsub,
     hoyerrpnma,
+    hoyerrpreitsmanma,
+    hoyerrpreitsmanma2,
     nyaga,
     hsrocnet
   )
@@ -323,6 +335,7 @@ test_that("common generic methods work across inheritance hierarchy", {
   expect_no_error(plot(hoyerrpsub,legend=FALSE))
   expect_no_error(plot(hoyerrpnma,legend=FALSE))
   expect_no_error(plot(hoyerrpreitsmanma,legend=FALSE))
+  expect_no_error(plot(hoyerrpreitsmanma2,legend=FALSE))
   expect_no_error(plot(nyaga,legend=FALSE))
   expect_no_error(plot(hsrocnet,legend=FALSE))
 })

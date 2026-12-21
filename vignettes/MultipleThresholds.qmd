@@ -8,7 +8,7 @@ format:
 vignette: >
   %\VignetteIndexEntry{Meta- and Network Meta-Analysis with Multiple Thresholds}
   %\VignetteEncoding{UTF-8}
-  %\VignetteEngine{quarto::html}
+  %\VignetteEngine{quarto::pdf}
 ---
 
 ```{r, include = FALSE}
@@ -39,7 +39,7 @@ Common choices for $F$ include:
 
 #### Weibull distribution
 
-$$f(y; \mu_j, \phi_j) = \mu_j \phi_j y^{\phi_j - 1} \exp(-\mu_j y^{\phi_j})$$
+$$f(y; \mu_j, \phi_j) = \mu_j \phi_j (\mu_jy)^{\phi_j - 1} \exp(-(\mu_j y)^{\phi_j})$$
 
 #### Log-normal distribution
 
@@ -353,7 +353,7 @@ Let $z_{jg}=(\log y-\beta_{jg})/\lambda_{jg}$. Then eliminating $y$ gives
 
 $$z_{1g}=A_gz_{0g}-\Delta_g.$$
 
-Therefore, `roc_constrain = "roc"` imposes a common fixed-effect ROC curve by mapping `log_ratio = log(A)` and `delta = Delta` to common values across subgroups. The option `roc_constrain = "all"` additionally makes all four underlying distributional parameters common. With `constrain = NULL` (the default), they are unrestricted.
+Therefore, `roc_constrain = "roc"` imposes a common fixed-effect ROC curve by mapping `log_ratio = log(A)` and `delta = Delta` to common values across subgroups. The option `roc_constrain = "all"` additionally makes all four underlying distributional parameters common. With `roc_constrain = NULL` (the default), they are unrestricted.
 
 These constraints are independent of the `variances` option. Equal fixed-effect ROC curves do not imply equal distributions of study-specific ROC curves or equal marginal ROC curves after random-effect integration.
 
@@ -402,6 +402,10 @@ $$
 $$
 
 The arm-level effects are independent of one another and of the shared study effects. The covariance parameters ($\sigma_0$, $\sigma_1$, $\rho$) are common across tests, while $\tau_{0k}$ and $\tau_{1k}$ are test-specific. However, by default `fitHoyerNMA()` assumes common arm-level effects, i.e. $\tau_{0}=\tau_{0k}$ and $\tau_{1}=\tau_{1k}$ for all tests $k$.
+
+## What about test direction in network meta-analysis?
+
+The Hoyer NMA models currently require all continuous and ordinal tests within a network to share the same diagnostic direction (`testdirection = "greater"` or `"less"`). Networks combining tests with opposing diagnostic directions are currently not supported.
 
 ## How is total heterogeneity defined?
 
@@ -636,10 +640,11 @@ effects and independent study-test-arm effects on the logit-CDF scale.
   -   The subgroup and network models estimate fixed-effect ROC curves evaluated at zero random effects, not population-averaged curves or prediction intervals. 
   -   The Wald intervals and asymptotic likelihood-ratio tests may be unreliable near variance-component or correlation boundaries. 
   -   The network models rely on marginal threshold-specific tables and do not account for individual-level dependence between paired index tests beyond the shared study context.
+  -   The network models require all continuous and ordinal tests to share the same test direction, such that higher (or lower) values consistently indicate disease.
 
 ## References
 
-Hoyer, A., Hirt, & S., Kuss, O. 
+Hoyer, A., Hirt, S., & Kuss, O. 
 (2018).
 Meta-analysis of full ROC curves using bivariate time-to-event models for interval-censored data.
 *Research Synthesis Methods*, 9(1), 62-72.
