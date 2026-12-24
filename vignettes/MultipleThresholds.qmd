@@ -519,7 +519,7 @@ structure as in the original Hoyer model.
 When no interior knots are specified, the model reduces
 to a log-logistic distribution. Additional knots allow
 more flexible distributional shapes, which may be useful
-for diagnostic tests with complex threshold-response
+for diagnostic tests with complex threshold-accuracy
 relationships.
 
 The arguments `n_internal0` and `n_internal1` control
