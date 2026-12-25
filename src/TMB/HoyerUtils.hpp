@@ -98,41 +98,42 @@ Type pos2(Type x) {
 }
 
 template<class Type>
-Type rp_logitF(Type z, 
+Type rp_logitF(Type z,
                Type u,
-               Type alpha, 
+               Type alpha,
                Type delta,
-               vector<Type> gamma, 
+               vector<Type> gamma,
                vector<Type> knots) {
-    Type out  = alpha + delta * z + u;
-    int K     = knots.size();
+    Type out = alpha + delta * z + u;
+    int K = knots.size();
     Type kmin = knots(0);
     Type kmax = knots(K - 1);
-    Type rng  = kmax - kmin;
+    Type rng = kmax - kmin;
     for (int m = 0; m < gamma.size(); m++) {
         Type k = knots(m + 1);
-        Type l = (kmax - k) / rng;
-        Type v = pos3(z - k) - l * pos3(z - kmin) - (Type(1) - l) * pos3(z - kmax);
-        out   += gamma(m) * v / (rng * rng);  
+        Type r = rng / (kmax - k);
+        Type v = pos3(z - kmin) - r * pos3(z - k) + (k - kmin) / (kmax - k) * pos3(z - kmax);
+        out += gamma(m) * v / (rng * rng);
     }
+
     return out;
 }
 
 template<class Type>
-Type rp_dlogitF(Type z, 
+Type rp_dlogitF(Type z,
                 Type delta,
-                vector<Type> gamma, 
+                vector<Type> gamma,
                 vector<Type> knots) {
-    Type out  = delta;
-    int K     = knots.size();
+    Type out = delta;
+    int K = knots.size();
     Type kmin = knots(0);
     Type kmax = knots(K - 1);
-    Type rng  = kmax - kmin;
+    Type rng = kmax - kmin;
     for (int m = 0; m < gamma.size(); m++) {
         Type k = knots(m + 1);
-        Type l = (kmax - k) / rng;
-        Type dv = Type(3) * (pos2(z - k) - l * pos2(z - kmin) - (Type(1) - l) * pos2(z - kmax));
-        out   += gamma(m) * dv / (rng * rng);
+        Type r = rng / (kmax - k);
+        Type dv = Type(3) * ( pos2(z - kmin) - r * pos2(z - k) + (k - kmin) / (kmax - k) * pos2(z - kmax));
+        out += gamma(m) * dv / (rng * rng);
     }
     return out;
 }

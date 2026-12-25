@@ -502,6 +502,7 @@ make_knots <- function(x, n_internal = 1) {
 #' @keywords internal
 #' @noRd
 #' @importFrom utils tail
+
 check_monotonicity <- function(delta, gamma, knots) {
   stopifnot(length(knots) == length(gamma) + 2L,
             length(knots) >= 2L,
@@ -510,7 +511,6 @@ check_monotonicity <- function(delta, gamma, knots) {
             is.finite(delta),
             delta > 0,
             all(is.finite(gamma)))
-  
   kmin <- knots[1]
   kmax <- utils::tail(knots, 1)
   rng <- kmax - kmin
@@ -520,8 +520,8 @@ check_monotonicity <- function(delta, gamma, knots) {
     out <- rep(delta, length(z))
     for (m in seq_along(gamma)) {
       k <- knots[m + 1L]
-      l <- (kmax - k) / rng
-      out <- out + 3 * gamma[m] / rng**2 * ( pmax(z - k, 0)**2 - l * pmax(z - kmin, 0)**2 - (1 - l) * pmax(z - kmax, 0)**2 )
+      r <- rng / (kmax - k)
+      out <- out + 3 * gamma[m] / rng**2 * (pmax(z - kmin, 0)**2 - r * pmax(z - k, 0)**2 + (k - kmin) / (kmax - k) * pmax(z - kmax, 0)**2)
     }
     out
   }
@@ -531,13 +531,15 @@ check_monotonicity <- function(delta, gamma, knots) {
     out <- rep(0, length(z))
     for (m in seq_along(gamma)) {
       k <- knots[m + 1L]
-      l <- (kmax - k) / rng
-      out <- out + 6 * gamma[m] / rng**2 * ( pmax(z - k, 0) - l * pmax(z - kmin, 0) - (1 - l) * pmax(z - kmax, 0))
+      r <- rng / (kmax - k)
+      out <- out + 6 * gamma[m] / rng**2 * (pmax(z - kmin, 0) - r * pmax(z - k, 0) + (k - kmin) / (kmax - k) * pmax(z - kmax, 0))
     }
     out
   }
+  
   # Candidate extrema
   candidates <- knots
+  
   # Find stationary points between knots
   for (j in seq_len(length(knots) - 1L)) {
     a <- knots[j]
@@ -553,11 +555,9 @@ check_monotonicity <- function(delta, gamma, knots) {
       }
     }
   }
-  
   candidates <- sort(unique(candidates))
-  values     <- D(candidates)
-  i_min      <- which.min(values)
-  
+  values <- D(candidates)
+  i_min <- which.min(values)
   list(monotone = all(values >= 0),
        strictly_monotone = all(values > 0),
        minimum_derivative = values[i_min],
@@ -566,10 +566,9 @@ check_monotonicity <- function(delta, gamma, knots) {
        lower_tail_slope = D(kmin),
        upper_tail_slope = D(kmax),
        candidates = data.frame(log_threshold = candidates,
-                               derivative = values
-       )
-  )
+                               derivative = values))
 }
+
 
 
 #' Print Method for Hoyer Royston-Parmar Objects
@@ -850,9 +849,9 @@ rp_logitF <- function(t, alpha, delta, gamma, knots, u = 0) {
   kmax <- knots[length(knots)]
   rng  <- kmax - kmin
   for (m in seq_along(gamma)) {
-    k   <- knots[m + 1]
-    l   <- (kmax - k) / rng
-    v   <- pmax(z - k, 0)**3 - l * pmax(z - kmin, 0)**3 -(1 - l) * pmax(z - kmax, 0)**3
+    k <- knots[m + 1]
+    r <- rng / (kmax - k)
+    v <- pmax(z - kmin, 0)**3 - r * pmax(z - k, 0)**3 + (k - kmin) / (kmax - k) * pmax(z - kmax, 0)**3
     out <- out + gamma[m] * v / rng^2
   }
   out
