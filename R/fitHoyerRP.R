@@ -487,15 +487,20 @@ fitHoyerRPAFT <- function(data,
 #' @noRd
 #' @importFrom stats quantile
 make_knots <- function(x, n_internal = 1) {
-  if (!is.numeric(n_internal) || length(n_internal) != 1L || !is.finite(n_internal) || n_internal < 0 || n_internal != floor(n_internal)) {
+  if (!is.numeric(n_internal) || length(n_internal) != 1L ||
+      !is.finite(n_internal) || n_internal < 0 ||
+      n_internal != floor(n_internal)) {
     stop("'n_internal' must be a non-negative integer.")
   }
   x <- log(x[is.finite(x) & x > 0])
-  probs <- if(n_internal==0L){numeric(0)} else {seq_len(n_internal)/(n_internal+1)}
-  boundary_knots <- range(x)
-  interior_knots <- if (length(probs) > 0) { as.numeric(stats::quantile(x, probs = probs)) } else { numeric(0) }
-  knots <- c(boundary_knots[1], interior_knots, boundary_knots[2])
-  if (any(diff(knots) <= 0)) { stop("Knots are not strictly increasing. Check for tied values.") }
+  nk <- n_internal + 2L
+  if (n_internal == 0L) { return(range(x)) }
+  outer <- if (nk == 3L) 0.10 else if (nk <= 6L) 0.05 else 0.025
+  probs <- seq(outer, 1 - outer, length.out = nk)
+  knots <- as.numeric(stats::quantile(x, probs = probs))
+  if (any(diff(knots) <= 0)) {
+    stop("Knots are not strictly increasing. Check for tied values.")
+  }
   knots
 }
 
@@ -513,16 +518,18 @@ check_monotonicity <- function(delta, gamma, knots) {
             all(is.finite(gamma)))
   kmin <- knots[1]
   kmax <- utils::tail(knots, 1)
+  kref <- knots[length(knots) - 1L]
   rng <- kmax - kmin
   
   # First derivative of logit-CDF
   D <- function(z) {
     out <- rep(delta, length(z))
     for (m in seq_along(gamma)) {
-      k <- knots[m + 1L]
-      r <- rng / (kmax - k)
-      out <- out + 3 * gamma[m] / rng**2 * (pmax(z - kmin, 0)**2 - r * pmax(z - k, 0)**2 + (k - kmin) / (kmax - k) * pmax(z - kmax, 0)**2)
+      k <- knots[m]
+      r <- (kmax - k) / (kmax - kref)
+      out <- out + 3 * gamma[m] / rng**2 * ( pmax(z - k, 0)^2 - r * pmax(z - kref, 0)**2 + (r - 1) * pmax(z - kmax, 0)**2 )
     }
+    
     out
   }
   
@@ -530,9 +537,9 @@ check_monotonicity <- function(delta, gamma, knots) {
   Dprime <- function(z) {
     out <- rep(0, length(z))
     for (m in seq_along(gamma)) {
-      k <- knots[m + 1L]
-      r <- rng / (kmax - k)
-      out <- out + 6 * gamma[m] / rng**2 * (pmax(z - kmin, 0) - r * pmax(z - k, 0) + (k - kmin) / (kmax - k) * pmax(z - kmax, 0))
+      k <- knots[m]
+      r <- (kmax - k) / (kmax - kref)
+      out <- out + 6 * gamma[m] / rng**2 * ( pmax(z - k, 0) - r * pmax(z - kref, 0) + (r - 1) * pmax(z - kmax, 0))
     }
     out
   }
@@ -602,7 +609,7 @@ print.HoyerRPAFT <- function(x, ...) {
   cat("AIC               :", round(AIC(x), 3), "\n")
   cat("BIC               :", round(BIC(x), 3), "\n")
   cat("\n")
-  cat("Distribution      :", "Royston-Parmer ( logit-CDF )", "\n")
+  cat("Distribution      :", "Royston-Parmar ( logit-CDF )", "\n")
   cat("Interior knots    :", length(x$knots$knots0) - 2L ," / ", length(x$knots$knots1) - 2L, "\n")
   cat("Monotonicity      :", if (mono) "Satisfied" else "Not satisfied", "\n")
   cat("Test direction    :", unique(x$data$testdirection), "\n")
@@ -843,17 +850,19 @@ plot.HoyerRPAFT <- function(x,
 #' @keywords internal
 #' @noRd
 rp_logitF <- function(t, alpha, delta, gamma, knots, u = 0) {
-  z    <- log(t)
-  out  <- alpha + delta * z + u
+  z <- log(t)
+  out <- alpha + delta * z + u
   kmin <- knots[1]
   kmax <- knots[length(knots)]
-  rng  <- kmax - kmin
+  kref <- knots[length(knots) - 1]
+  rng <- kmax - kmin
   for (m in seq_along(gamma)) {
-    k <- knots[m + 1]
-    r <- rng / (kmax - k)
-    v <- pmax(z - kmin, 0)**3 - r * pmax(z - k, 0)**3 + (k - kmin) / (kmax - k) * pmax(z - kmax, 0)**3
-    out <- out + gamma[m] * v / rng^2
+    k <- knots[m]
+    r <- (kmax - k) / (kmax - kref)
+    v <- pmax(z - k, 0)**3 - r * pmax(z - kref, 0)**3 + (r - 1) * pmax(z - kmax, 0)**3
+    out <- out + gamma[m] * v / rng**2
   }
+  
   out
 }
 
