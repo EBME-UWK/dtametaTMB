@@ -29,6 +29,7 @@
 #' * fitHoyerRP() -> print() -> summary() -> plot() -> forest()
 #' * fitHoyerRPSubgroup() -> print() -> summary() -> plot() -> forest()
 #' * fitHoyerRPNMA() -> print() -> summary() -> plot() -> forest()
+#' * fitHoyerRPReitsmaNMA() -> print() -> summary() -> plot() -> forest()
 #' * fitReitsmaLCA() -> print() -> summary() -> plot() -> forest()
 #' * fitReitsmaSubgroupLCA() -> print() -> summary() -> plot() -> forest()
 #' * fitRutterGatsonisLCA() -> print() -> summary() -> plot() -> forest()

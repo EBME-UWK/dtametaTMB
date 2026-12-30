@@ -37,6 +37,7 @@ Main workflow
 \item fitHoyerRP() -> print() -> summary() -> plot() -> forest()
 \item fitHoyerRPSubgroup() -> print() -> summary() -> plot() -> forest()
 \item fitHoyerRPNMA() -> print() -> summary() -> plot() -> forest()
+\item fitHoyerRPReitsmaNMA() -> print() -> summary() -> plot() -> forest()
 \item fitReitsmaLCA() -> print() -> summary() -> plot() -> forest()
 \item fitReitsmaSubgroupLCA() -> print() -> summary() -> plot() -> forest()
 \item fitRutterGatsonisLCA() -> print() -> summary() -> plot() -> forest()
