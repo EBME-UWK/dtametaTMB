@@ -7,7 +7,7 @@ format:
  pdf
 vignette: >
   %\VignetteIndexEntry{Latent Class Meta-Analysis}
-  %\VignetteEngine{quarto::html}
+  %\VignetteEngine{quarto::pdf}
   %\VignetteEncoding{UTF-8}
 ---
 

@@ -6,7 +6,7 @@ format:
   pdf
 vignette: >
   %\VignetteIndexEntry{RevMan-Style Study Markers in SROC Plots}
-  %\VignetteEngine{quarto::html}
+  %\VignetteEngine{quarto::pdf}
   %\VignetteEncoding{UTF-8}
 ---
 

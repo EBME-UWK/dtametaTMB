@@ -2,11 +2,10 @@
 title: "Network Meta-Analysis"
 subtitle: "The Nyaga and HSROC Arm-Based Models"
 format:
- html:
-  toc: true
+ pdf
 vignette: >
   %\VignetteIndexEntry{Network Meta-Analysis}
-  %\VignetteEngine{quarto::html}
+  %\VignetteEngine{quarto::pdf}
   %\VignetteEncoding{UTF-8}
 ---
 

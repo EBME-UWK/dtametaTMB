@@ -8,7 +8,7 @@ format:
 vignette: >
   %\VignetteIndexEntry{Meta-Regression}
   %\VignetteEncoding{UTF-8}
-  %\VignetteEngine{quarto::html}
+  %\VignetteEngine{quarto::pdf}
 ---
 
 ```{r, include = FALSE}
