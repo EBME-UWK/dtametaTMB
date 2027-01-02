@@ -21,7 +21,7 @@ A data frame with 93 rows and 10 variables:
 }
 }
 \source{
-Kawada, T. et al. (2023).
+Kawada, T. et al. (2024).
 \emph{Diagnostic Accuracy of Liquid Biomarkers for Clinically Significant Prostate Cancer Detection: A Systematic Review and Diagnostic Meta-analysis of Multiple Thresholds}.
 European Urology Oncology, 7, 649-662.
 \doi{10.1016/j.euo.2023.10.029}

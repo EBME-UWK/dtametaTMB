@@ -52,6 +52,8 @@ study identifier across their test arms.}
 
 \item{testtype}{Diagnostic test type (column name).
 Must contain \code{"continuous"} or \code{"binary"}.
+Ordinal tests are specified as \code{"continuous"}, using
+their ordered category thresholds.
 Each diagnostic test must have exactly one type.}
 
 \item{threshold}{Observed threshold value (column name).
@@ -283,13 +285,13 @@ The covariance matrix is
 The study-test-arm random effects are assumed independent:
 
 \deqn{
-v_{0ik} \sim N(0,\tau_0k^2)
+v_{0ik} \sim N(0,\tau_{0k}^2)
 }
 
 and
 
 \deqn{
-v_{1ik} \sim N(0,\tau_1k^2).
+v_{1ik} \sim N(0,\tau_{1k}^2).
 }
 
 Arm-level random effects are independent of the shared
@@ -298,13 +300,13 @@ study-level random effects.
 The total marginal random-intercept variances are
 
 \deqn{
-\sigma_0^2 + \tau_0k^2
+\sigma_0^2 + \tau_{0k}^2
 }
 
 and
 
 \deqn{
-\sigma_1^2 + \tau_1k^2.
+\sigma_1^2 + \tau_{1k}^2.
 }
 
 The study-level covariance parameters are shared across tests.

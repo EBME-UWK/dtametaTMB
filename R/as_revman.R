@@ -1,6 +1,6 @@
 #' Export Model Results for RevMan
 #'
-#' Converts fitted model objects (\code{Reitsma}, \code{ReitsmaSubgroup}, \code{RutterGatsonis}, 
+#' Converts fitted model objects (\code{Reitsma}, \code{ReitsmaTMB}, \code{ReitsmaSubgroup}, \code{ReitsmaSubgroupTMB}, \code{RutterGatsonis}, 
 #' \code{RutterGatsonisSubgroup}, \code{ReitsmaLCA}, \code{ReitsmaSubgroupLCA}, \code{RutterGatsonisLCA}, and
 #' \code{RutterGatsonisSubgroupLCA}) into a format suitable for manual entry
 #' into the Diagnostic Test Accuracy module of Review Manager (RevMan).

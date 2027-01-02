@@ -30,7 +30,7 @@ Main workflow
 \item fitNyaga() -> print() -> summary() -> plot() -> forest()
 \item fitRutterGatsonis() -> print() -> summary() -> plot() -> forest()
 \item fitRutterGatsonisSubgroup() -> print() -> summary() -> plot() -> forest()
-\item fitHSROCnet -> print() -> summary() -> plot() -> forest()
+\item fitHSROCnet() -> print() -> summary() -> plot() -> forest()
 \item fitHoyer() -> print() -> summary() -> plot() -> forest()
 \item fitHoyerSubgroup() -> print() -> summary() -> plot() -> forest()
 \item fitHoyerNMA() -> print() -> summary() -> plot() -> forest()

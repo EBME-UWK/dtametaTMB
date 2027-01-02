@@ -18,8 +18,8 @@ A data frame with 108 rows and 7 variables:
 }
 }
 \source{
-Schuetz, K., et al. (2010).
-\emph{Meta‐analysis: noninvasive coronary angiography using computer tomography versus magnetic resonance imaging.}
+Schuetz, G. M., et al. (2010).
+\emph{Meta‐analysis: noninvasive coronary angiography using computed tomography versus magnetic resonance imaging.}
 Annals of Internal Medicine, 152(3), 167-177.
 \doi{10.7326/0003-4819-152-3-201002020-00008}
 }
@@ -28,6 +28,6 @@ schuetz
 }
 \description{
 This is the schuetz dataset from Schuetz (2010) from a meta-analysis of
-non-invasive coronary angiography using computer tomography (CT) versus magnetic resonance imaging (MRI)
+non-invasive coronary angiography using computed tomography (CT) versus magnetic resonance imaging (MRI)
 }
 \keyword{datasets}

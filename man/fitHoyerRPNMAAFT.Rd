@@ -210,7 +210,7 @@ bivariate normal distribution with covariance matrix
 \eqn{\Sigma}.
 
 The independent arm-level random effects have
-standard deviations \eqn{\tau_0k} and \eqn{\tau_1k}.
+standard deviations \eqn{\tau_{0k}} and \eqn{\tau_{1k}}.
 
 The resulting model estimates:
 \itemize{

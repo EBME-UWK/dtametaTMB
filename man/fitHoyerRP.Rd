@@ -192,6 +192,6 @@ Royston, P., Parmar, M. K. B. (2002).
 Flexible parametric proportional-hazards and proportional-odds
 models for censored survival data, with application to prognostic
 modelling and estimation of treatment effects.
-\emph{Statistics in Medicine}, 21(13), 2175-2197.
+\emph{Statistics in Medicine}, 21(15), 2175-2197.
 \doi{10.1002/sim.1203}
 }

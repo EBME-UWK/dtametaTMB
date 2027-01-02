@@ -33,7 +33,7 @@
 #' \doi{10.1186/s12874-023-01910-y}
 #' 
 #' @source Harrison, J. et al. (2015).
-#' *Informant Questionnaire on Cognitive Decline in the Elderly (IQCODE) for the diagnosis of dementia within a secondary care setting.*.
+#' *Informant Questionnaire on Cognitive Decline in the Elderly (IQCODE) for the diagnosis of dementia within a secondary care setting.*
 #' Cochrane Database of Systematic Reviews 3.
 #' \doi{10.1002/14651858.CD010772.pub2}
 "dementia"

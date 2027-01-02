@@ -132,14 +132,14 @@ variance components to be fixed at zero.
 Allowed values are:
 \describe{
 \item{\code{NULL}}{
-Both arm-level variance components, \eqn{\tau_0k^2} and
-\eqn{\tau_1k^2}, are estimated. This is the default.
+Both arm-level variance components, \eqn{\tau_{0k}^2} and
+\eqn{\tau_{1k}^2}, are estimated. This is the default.
 }
 \item{\code{"tau0"}}{
-The arm-level variances \eqn{\tau_0k^2}, are fixed at zero.
+The arm-level variances \eqn{\tau_{0k}^2}, are fixed at zero.
 }
 \item{\code{"tau1"}}{
-The arm-level variances \eqn{\tau_1k^2}, are fixed at zero.
+The arm-level variances \eqn{\tau_{1k}^2}, are fixed at zero.
 }
 }
 
@@ -245,13 +245,13 @@ The covariance matrix is
 The study-test-arm random effects are assumed independent:
 
 \deqn{
-\delta_{0ik} \sim N(0,\tau_0k^2)
+\delta_{0ik} \sim N(0,\tau_{0k}^2)
 }
 
 and
 
 \deqn{
-\delta_{1ik} \sim N(0,\tau_1k^2).
+\delta_{1ik} \sim N(0,\tau_{1k}^2).
 }
 
 Arm-level random effects are independent of the shared
@@ -260,17 +260,18 @@ study-level random effects.
 The total marginal location variances are
 
 \deqn{
-\sigma_0^2 + \tau_0k^2
+\sigma_0^2 + \tau_{0k}^2
 }
 
 and
 
 \deqn{
-\sigma_1^2 + \tau_1k^2.
+\sigma_1^2 + \tau_{1k}^2.
 }
 
-The model uses common study-level and test-specific arm-level
-variance parameters across diagnostic tests.
+The study-level variance parameters are shared across tests.
+Arm-level standard deviations are common across tests when \code{tau_variances = "common"} (the default)
+and are estimated separately by test when \code{tau_variances = "unequal"}.
 Test-specific location and distributional scale parameters
 are unrestricted by default. They can be constrained to produce identical
 fixed-effect ROC curves \code{(roc_constrain = "roc")} or

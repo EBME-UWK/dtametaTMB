@@ -137,7 +137,7 @@
 #' Flexible parametric proportional-hazards and proportional-odds
 #' models for censored survival data, with application to prognostic
 #' modelling and estimation of treatment effects.
-#' \emph{Statistics in Medicine}, 21(13), 2175-2197.
+#' \emph{Statistics in Medicine}, 21(15), 2175-2197.
 #' \doi{10.1002/sim.1203}
 #'
 #' @examples
@@ -885,6 +885,6 @@ rp_logitF <- function(t, alpha, delta, gamma, knots, u = 0) {
 #' Invisibly returns a \code{forestploter} object. Users may further modify the plot
 #' using \code{forestploter} functions before printing or exporting.
 #' @export
-forest.HoyerRPAFT <- function(x,conflevel,...){
+forest.HoyerRPAFT <- function(x,conflevel=0.95,...){
   forest.HoyerAFT(x=x,conflevel=conflevel,...)
 }

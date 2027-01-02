@@ -5,7 +5,7 @@
 #' @note The data are reproduced from the original source and the supplementary
 #' material accompanying the Cochrane Handbook. However, the study
 #' 'Schneider 2013' contains inconsistent diseased counts (TP + FN).
-#' To illustrate the Hoyer analysis in the vignette, we modify the TP counts 
+#' To make the data set amenable to multiple threshold analyses, we suggest modifying the TP counts 
 #' in rows 118–120 from 39 to 38. Other corrections restoring internal
 #' consistency are also conceivable.
 #'

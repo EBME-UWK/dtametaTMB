@@ -34,7 +34,7 @@ BMC Medical Research Methodology 23(127).
 \doi{10.1186/s12874-023-01910-y}
 
 Harrison, J. et al. (2015).
-\emph{Informant Questionnaire on Cognitive Decline in the Elderly (IQCODE) for the diagnosis of dementia within a secondary care setting.}.
+\emph{Informant Questionnaire on Cognitive Decline in the Elderly (IQCODE) for the diagnosis of dementia within a secondary care setting.}
 Cochrane Database of Systematic Reviews 3.
 \doi{10.1002/14651858.CD010772.pub2}
 }

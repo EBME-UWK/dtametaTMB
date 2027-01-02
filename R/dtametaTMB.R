@@ -22,7 +22,7 @@
 #' * fitNyaga() -> print() -> summary() -> plot() -> forest()
 #' * fitRutterGatsonis() -> print() -> summary() -> plot() -> forest()
 #' * fitRutterGatsonisSubgroup() -> print() -> summary() -> plot() -> forest()
-#' * fitHSROCnet -> print() -> summary() -> plot() -> forest()
+#' * fitHSROCnet() -> print() -> summary() -> plot() -> forest()
 #' * fitHoyer() -> print() -> summary() -> plot() -> forest()
 #' * fitHoyerSubgroup() -> print() -> summary() -> plot() -> forest()
 #' * fitHoyerNMA() -> print() -> summary() -> plot() -> forest()

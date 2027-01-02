@@ -21,7 +21,7 @@ A data frame with 50 rows and 8 variables:
 \source{
 Nishimura, K. et al. (2007).
 \emph{Meta-analysis: diagnostic accuracy of anti-cyclic citrullinated peptide antibody and rheumatoid factor for rheumatoid arthritis}.
-Annals of Internal Medicine, 146(11), 392-403.
+Annals of Internal Medicine, 146(11), 797-808.
 \doi{10.7326/0003-4819-146-11-200706050-00008}
 }
 \usage{

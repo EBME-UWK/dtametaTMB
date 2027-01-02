@@ -18,7 +18,7 @@
 #'   \item{consistent}{Whether the diseased/non-diseased counts are consistent}
 #'
 #' }
-#' @source Kawada, T. et al. (2023).
+#' @source Kawada, T. et al. (2024).
 #' *Diagnostic Accuracy of Liquid Biomarkers for Clinically Significant Prostate Cancer Detection: A Systematic Review and Diagnostic Meta-analysis of Multiple Thresholds*.
 #' European Urology Oncology, 7, 649-662.
 #' \doi{10.1016/j.euo.2023.10.029}

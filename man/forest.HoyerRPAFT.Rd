@@ -4,7 +4,7 @@
 \alias{forest.HoyerRPAFT}
 \title{Coupled Forest Plot for Diagnostic Test Accuracy Meta-Analysis}
 \usage{
-\method{forest}{HoyerRPAFT}(x, conflevel, ...)
+\method{forest}{HoyerRPAFT}(x, conflevel = 0.95, ...)
 }
 \arguments{
 \item{x}{Object of class \code{"HoyerRPAFT"}}

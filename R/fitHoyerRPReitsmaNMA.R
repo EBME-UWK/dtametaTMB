@@ -40,6 +40,8 @@
 #' 
 #' @param testtype Diagnostic test type (column name).
 #' Must contain \code{"continuous"} or \code{"binary"}.
+#' Ordinal tests are specified as \code{"continuous"}, using
+#' their ordered category thresholds.
 #' Each diagnostic test must have exactly one type.
 #'
 #' @param threshold Observed threshold value (column name).
@@ -229,13 +231,13 @@
 #' The study-test-arm random effects are assumed independent:
 #'
 #' \deqn{
-#' v_{0ik} \sim N(0,\tau_0k^2)
+#' v_{0ik} \sim N(0,\tau_{0k}^2)
 #' }
 #'
 #' and
 #'
 #' \deqn{
-#' v_{1ik} \sim N(0,\tau_1k^2).
+#' v_{1ik} \sim N(0,\tau_{1k}^2).
 #' }
 #'
 #' Arm-level random effects are independent of the shared
@@ -244,13 +246,13 @@
 #' The total marginal random-intercept variances are
 #'
 #' \deqn{
-#' \sigma_0^2 + \tau_0k^2
+#' \sigma_0^2 + \tau_{0k}^2
 #' }
 #'
 #' and
 #'
 #' \deqn{
-#' \sigma_1^2 + \tau_1k^2.
+#' \sigma_1^2 + \tau_{1k}^2.
 #' }
 #'
 #' The study-level covariance parameters are shared across tests.
@@ -678,7 +680,7 @@ fitHoyerRPReitsmaNMA <- function(data,
 #' \eqn{\Sigma}.
 #'
 #' The independent arm-level random effects have
-#' standard deviations \eqn{\tau_0k} and \eqn{\tau_1k}.
+#' standard deviations \eqn{\tau_{0k}} and \eqn{\tau_{1k}}.
 #'
 #' The resulting model estimates:
 #' \itemize{
@@ -1059,6 +1061,7 @@ fitHoyerRPReitsmaNMAAFT <- function(data,
                   "Spec","SpecCI_Lower","SpecCI_Upper")]
   
   monotone <- check_monotonicity_subgroup(rep2,test,knots0,knots1)
+  names(monotone)[1] <- "test"
   datao$threshold[datao$testtype=="binary"] <- NA
   # Result object
   res <- list(

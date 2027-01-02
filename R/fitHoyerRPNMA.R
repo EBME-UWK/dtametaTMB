@@ -203,13 +203,13 @@
 #' The study-test-arm random effects are assumed independent:
 #'
 #' \deqn{
-#' v_{0ik} \sim N(0,\tau_0k^2)
+#' v_{0ik} \sim N(0,\tau_{0k}^2)
 #' }
 #'
 #' and
 #'
 #' \deqn{
-#' v_{1ik} \sim N(0,\tau_1k^2).
+#' v_{1ik} \sim N(0,\tau_{1k}^2).
 #' }
 #'
 #' Arm-level random effects are independent of the shared
@@ -218,17 +218,18 @@
 #' The total marginal random-intercept variances are
 #'
 #' \deqn{
-#' \sigma_0^2 + \tau_0k^2
+#' \sigma_0^2 + \tau_{0k}^2
 #' }
 #'
 #' and
 #'
 #' \deqn{
-#' \sigma_1^2 + \tau_1k^2.
+#' \sigma_1^2 + \tau_{1k}^2.
 #' }
 #'
-#' The model uses common study-level and test-specific arm-level
-#' variance parameters across diagnostic tests.
+#' The study-level variance parameters are shared across tests. 
+#' Arm-level standard deviations are common across tests when \code{tau_variances = "common"} (the default) 
+#' and are estimated separately by test when \code{tau_variances = "unequal"}.
 #' Test-specific location parameters 
 #' are unrestricted by default. 
 #' 
@@ -601,7 +602,7 @@ fitHoyerRPNMA <- function(data,
 #' \eqn{\Sigma}.
 #'
 #' The independent arm-level random effects have
-#' standard deviations \eqn{\tau_0k} and \eqn{\tau_1k}.
+#' standard deviations \eqn{\tau_{0k}} and \eqn{\tau_{1k}}.
 #'
 #' The resulting model estimates:
 #' \itemize{
@@ -950,6 +951,7 @@ fitHoyerRPNMAAFT <- function(data,
                   "Spec","SpecCI_Lower","SpecCI_Upper")]
   
   monotone <- check_monotonicity_subgroup(rep2,test,knots0,knots1)
+  names(monotone)[1] <- "test"
   # Result object
   res <- list(
     data         = datao,
